@@ -1,26 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    --color-bg: #EEEAE0;
+    --color-bg-soft: #F6F3EB;
+    --color-surface: #FFFFFF;
+    --color-text: #221B12;
+    --color-text-soft: #6B6152;
+    --color-border: #DED5C2;
+}
+
+.dark {
+    --color-bg: #161310;
+    --color-bg-soft: #1D1A15;
+    --color-surface: #221E18;
+    --color-text: #F1EAE0;
+    --color-text-soft: #B3A897;
+    --color-border: #3A342A;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+    --color-bg: var(--color-bg);
+    --color-bg-soft: var(--color-bg-soft);
+    --color-surface: var(--color-surface);
+    --color-text: var(--color-text);
+    --color-text-soft: var(--color-text-soft);
+    --color-border: var(--color-border);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+    --color-gold: #C08A2E;
+    --color-gold-soft-light: #F1E3C6;
+    --color-gold-soft-dark: #3B2F17;
+    --color-on-gold: #1D1608;
+    --color-on-gold-soft: #5B3E10;
+    --color-green: #4C5C3C;
+    --color-rust: #A24A2A;
+    --color-yellow: #F0AC00;
+    --color-white: #FFFFFF;
+
+    --color-espresso: #221B12;
+    --color-espresso-soft: #2E251A;
+    --color-espresso-border: #443A29;
+    --color-cream: #F1EAE0;
+    --color-cream-soft: #B3A897;
+
+    --font-sans: "Vazirmatn", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-sans), sans-serif;
 }
+
+
