@@ -1,6 +1,7 @@
 import "./globals.css";
 import Header from "@/components/modules/Header";
 import {ThemeProvider} from "@/context/ThemeContext";
+import Footer from "@/components/modules/Footer";
 
 export default function RootLayout({children}) {
     return (
@@ -14,6 +15,8 @@ export default function RootLayout({children}) {
                 <Header/>
 
                 {children}
+
+                <Footer/>
             </ThemeProvider>
         </body>
         </html>
