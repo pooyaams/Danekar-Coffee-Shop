@@ -9,7 +9,6 @@ export default function HomePage() {
 
     return (
         <>
-
             <HomeHero />
 
             <RecommendedProducts />
@@ -19,7 +18,6 @@ export default function HomePage() {
             <LastArticles />
 
             <NewsLetter />
-
         </>
     );
 }

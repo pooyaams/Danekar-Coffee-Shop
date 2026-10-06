@@ -12,11 +12,11 @@ export default function RootLayout({children}) {
         >
         <body className="bg-bg text-text min-h-screen transition-colors duration-300">
             <ThemeProvider>
-                <Header/>
+                <Header />
 
                 {children}
 
-                <Footer/>
+                <Footer />
             </ThemeProvider>
         </body>
         </html>
