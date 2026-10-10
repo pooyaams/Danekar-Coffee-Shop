@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Sun, Moon, ShoppingCart, X, Send } from "lucide-react";
-import Header from "@/components/modules/Header";
+import ShopHeader from "@/components/modules/ShopHeader";
 
 // ================= داده‌ها =================
 const INITIAL_CART = [

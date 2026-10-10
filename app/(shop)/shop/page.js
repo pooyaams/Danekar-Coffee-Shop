@@ -6,7 +6,7 @@ import {
     Sun, Moon, ShoppingCart, ChevronDown,
     SlidersHorizontal, Grid2x2, List, X, Star,
 } from "lucide-react";
-import Header from "@/components/modules/Header";
+import ShopHeader from "@/components/modules/ShopHeader";
 
 // ================= داده‌ها =================
 const CATEGORIES = ["اسپرسو", "دان کامل", "آسیاب‌شده", "کپسول", "لوازم دم‌آوری"];

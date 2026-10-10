@@ -1,7 +1,6 @@
 import "./globals.css";
-import Header from "@/components/modules/Header";
 import {ThemeProvider} from "@/context/ThemeContext";
-import Footer from "@/components/modules/Footer";
+import {Toaster} from "sonner";
 
 export default function RootLayout({children}) {
     return (
@@ -12,12 +11,22 @@ export default function RootLayout({children}) {
         >
         <body className="bg-bg text-text min-h-screen transition-colors duration-300">
             <ThemeProvider>
-                <Header />
-
                 {children}
-
-                <Footer />
             </ThemeProvider>
+
+            <Toaster
+                position="top-center"
+                dir="rtl"
+                toastOptions={{
+                    classNames: {
+                        toast: "!bg-surface !border !border-border !text-text !rounded-2xl",
+                        title: "!text-text !font-bold",
+                        description: "!text-text-soft",
+                        success: "!border-green",
+                        error: "!border-rust",
+                    },
+                }}
+            />
         </body>
         </html>
     );

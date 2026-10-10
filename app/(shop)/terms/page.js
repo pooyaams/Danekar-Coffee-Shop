@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sun, Moon, ShoppingCart } from "lucide-react";
-import Header from "@/components/modules/Header";
+import ShopHeader from "@/components/modules/ShopHeader";
 
 // ================= داده‌ها =================
 const SECTIONS = [

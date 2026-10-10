@@ -98,7 +98,7 @@ export async function POST(req) {
             path: "/",
         });
 
-        return Response.json({message: "شماره موبایل با موفقیت تأیید شد."}, {status: 200});
+        return Response.json({message: "شماره موبایل با موفقیت تأیید شد."}, {status: 201});
 
     } catch (err) {
         console.error("Verify OTP Error:", err);

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import {useTheme} from "@/context/ThemeContext";
 
-export default function Header({ wishCount = 0, cartCount = 2 }) {
+export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
 
     const [mobileOpen, setMobileOpen] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -90,13 +90,13 @@ export default function Header({ wishCount = 0, cartCount = 2 }) {
                     {!loggedIn ? (
                         <div className="hidden sm:flex items-center gap-2 mr-1">
                             <Link
-                                href={"/auth/signup"}
+                                href={"/signup"}
                                 className="px-4 py-1.5 rounded-full text-sm font-semibold bg-gold text-on-gold"
                             >
                                 ثبت‌نام
                             </Link>
                             <Link
-                                href={"/auth/login"}
+                                href={"/login"}
                                 className="px-4 py-1.5 rounded-full text-sm font-semibold border border-border text-text"
                             >
                                 ورود
