@@ -1,6 +1,7 @@
 import "./globals.css";
 import {ThemeProvider} from "@/context/ThemeContext";
 import {Toaster} from "sonner";
+import AuthProvider from "@/context/AuthContext";
 
 export default function RootLayout({children}) {
     return (
@@ -10,9 +11,11 @@ export default function RootLayout({children}) {
             className={"dark"}
         >
         <body className="bg-bg text-text min-h-screen transition-colors duration-300">
-            <ThemeProvider>
-                {children}
-            </ThemeProvider>
+            <AuthProvider>
+                <ThemeProvider>
+                    {children}
+                </ThemeProvider>
+            </AuthProvider>
 
             <Toaster
                 position="top-center"

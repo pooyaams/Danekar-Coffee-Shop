@@ -13,13 +13,13 @@ function ProductCard({img, name, tag, roast, rating, notes, price, oldPrice}) {
         <div
              className="rounded-2xl overflow-hidden bg-surface border border-border">
             <div className="relative">
-                <img
-                    src={img}
-                    alt={name}
-                    width={400}
-                    height={300}
-                    className="w-full h-36 md:h-48 object-cover"
-                />
+                {/*<img*/}
+                {/*    src={img}*/}
+                {/*    alt={name}*/}
+                {/*    width={400}*/}
+                {/*    height={300}*/}
+                {/*    className="w-full h-36 md:h-48 object-cover"*/}
+                {/*/>*/}
 
                 {tag && (
                     <span

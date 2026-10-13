@@ -4,6 +4,8 @@ import {Eye, EyeOff } from "lucide-react";
 import {toast} from "sonner";
 import Link from "next/link";
 import Loader from "@/components/modules/Loader"
+import {useAuth} from "@/context/AuthContext";
+import {useRouter} from "next/navigation";
 
 const STRENGTH_LABELS = ["ضعیف", "متوسط", "قوی"];
 const STRENGTH_COLORS = ["bg-rust", "bg-yellow", "bg-green"];
@@ -16,12 +18,13 @@ function EmailSignup() {
     const [isLoading, setIsLoading] = useState(false);
     const [agreed, setAgreed] = useState(false);
 
+    const {fetchUser} = useAuth();
+    const router = useRouter();
+
     const passwordScore = getPasswordScore(password);
 
     async function handleSignup() {
         if (isLoading) return;
-
-        setIsLoading(b => !b)
 
         if (fullName.trim().length < 3 || fullName.trim().length > 30) {
             return toast.warning("نام و نام خانوادگی باید حداقل ۳ و حداکثر ۳۰ کاراکتر باشد.");
@@ -35,6 +38,8 @@ function EmailSignup() {
             return toast.warning("رمز عبور باید بیشتر از 8 کاراکتر باشد.")
         }
 
+        setIsLoading(b => !b)
+
         const res = await fetch("/api/auth/email/register", {
             method: "POST",
             headers: {
@@ -46,7 +51,13 @@ function EmailSignup() {
         const data = await res.json();
 
         if (res.ok) {
-            return toast.success(data.message);
+            toast.success(data.message);
+
+            fetchUser();
+
+            setTimeout(() => {
+                router.push("/");
+            }, 1000);
         }else {
             toast.error(data.message);
         }

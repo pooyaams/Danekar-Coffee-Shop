@@ -59,13 +59,13 @@ function HomeHero() {
             <div className="relative flex justify-center">
                 <div
                     className="w-full max-w-sm rounded-3xl overflow-hidden relative bg-surface border border-border shadow-2xl">
-                    <img
-                        src="https://www.images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=700&auto=format&fit=crop"
-                        alt="یرگاچف اتیوپی"
-                        width={700}
-                        height={400}
-                        className="w-full h-56 object-cover"
-                    />
+                    {/*<img*/}
+                    {/*    src="https://www.images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=700&auto=format&fit=crop"*/}
+                    {/*    alt="یرگاچف اتیوپی"*/}
+                    {/*    width={700}*/}
+                    {/*    height={400}*/}
+                    {/*    className="w-full h-56 object-cover"*/}
+                    {/*/>*/}
 
                     <div className="relative">
                         <div className="absolute right-0 left-0 -top-2.5 flex justify-between px-3">

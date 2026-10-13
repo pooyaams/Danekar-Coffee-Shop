@@ -1,10 +1,10 @@
-import ShopHeader from "@/components/modules/ShopHeader";
+import MainHeader from "@/components/modules/MainHeader";
 import Footer from "@/components/modules/Footer";
 
 export default function ShopLayout({children}) {
     return (
         <div>
-            <ShopHeader />
+            <MainHeader />
 
             {children}
 

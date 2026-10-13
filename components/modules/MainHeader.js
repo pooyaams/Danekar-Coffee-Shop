@@ -4,16 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-    Sun, Moon, Search, Heart, ShoppingCart, User,
-    ChevronDown, Menu, X, Mail,
+    Sun, Moon, Search, Heart, ShoppingCart, Menu, X,
 } from "lucide-react";
 import {useTheme} from "@/context/ThemeContext";
+import {useAuth} from "@/context/AuthContext";
+import UserProfile from "@/components/modules/UserProfile";
 
 export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
 
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [loggedIn, setLoggedIn] = useState(false);
+    const {user, isLoading, isAuthenticated, logout} = useAuth();
+
     const pathname = usePathname();
 
     // ---------- highlight selected menu ----------
@@ -87,7 +88,7 @@ export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
                         {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
                     </button>
 
-                    {!loggedIn ? (
+                    {!isAuthenticated && !isLoading ? (
                         <div className="hidden sm:flex items-center gap-2 mr-1">
                             <Link
                                 href={"/signup"}
@@ -103,64 +104,7 @@ export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
                             </Link>
                         </div>
                     ) : (
-                        <div className="relative mr-1">
-                            <button
-                                onClick={() => setDropdownOpen((v) => !v)}
-                                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-border"
-                            >
-                                <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-gold-soft-light text-on-gold-soft">
-                                    پ.ی
-                                </div>
-                                <span className="hidden sm:inline text-sm font-medium text-text">پویا یوسفی</span>
-                                <ChevronDown size={15} className="text-text" />
-                            </button>
-
-                            {dropdownOpen && (
-                                <div className="absolute left-0 mt-2 w-52 rounded-2xl shadow-xl overflow-hidden text-sm bg-surface border border-border">
-                                    <Link
-                                        href="/account/orders"
-                                        onClick={() => setDropdownOpen(false)}
-                                        className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
-                                    >
-                                        <User size={15} className="text-text-soft" />
-                                        سفارش‌های من
-                                    </Link>
-                                    <Link
-                                        href="/account/wishlist"
-                                        onClick={() => setDropdownOpen(false)}
-                                        className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
-                                    >
-                                        <Heart size={15} className="text-text-soft" />
-                                        علاقه‌مندی‌ها
-                                    </Link>
-                                    <Link
-                                        href="/account/tickets"
-                                        onClick={() => setDropdownOpen(false)}
-                                        className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
-                                    >
-                                        <Mail size={15} className="text-text-soft" />
-                                        تیکت‌های پشتیبانی
-                                    </Link>
-                                    <Link
-                                        href="/account/profile"
-                                        onClick={() => setDropdownOpen(false)}
-                                        className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
-                                    >
-                                        <User size={15} className="text-text-soft" />
-                                        اطلاعات حساب
-                                    </Link>
-                                    <button
-                                        onClick={() => {
-                                            setLoggedIn(false);
-                                            setDropdownOpen(false);
-                                        }}
-                                        className="w-full text-right px-4 py-2.5 hover:opacity-70 border-t border-border text-rust"
-                                    >
-                                        خروج از حساب
-                                    </button>
-                                </div>
-                            )}
-                        </div>
+                        <UserProfile user={user} isLoading={isLoading} logout={logout}/>
                     )}
                 </div>
             </div>

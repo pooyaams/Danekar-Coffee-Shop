@@ -2,6 +2,8 @@ import React, {useState} from 'react';
 import {Eye, EyeOff } from "lucide-react";
 import {toast} from "sonner";
 import {useRouter} from "next/navigation";
+import {useAuth} from "@/context/AuthContext";
+import Loader from "@/components/modules/Loader";
 
 function EmailSignup() {
     const [email, setEmail] = useState("");
@@ -9,6 +11,7 @@ function EmailSignup() {
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
+    const {fetchUser} = useAuth();
     const router = useRouter();
 
     async function handleLogin() {
@@ -27,7 +30,9 @@ function EmailSignup() {
         const data = await res.json();
 
         if (res.ok) {
-            return toast.success(data.message);
+            toast.success(data.message);
+
+            fetchUser();
 
             setTimeout(() => {
                 router.push("/");

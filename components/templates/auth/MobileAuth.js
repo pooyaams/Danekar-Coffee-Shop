@@ -4,6 +4,7 @@ import {toast} from "sonner";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import Loader from "@/components/modules/Loader"
+import {useAuth} from "@/context/AuthContext";
 
 const OTP_LENGTH = 5;
 const OTP_SECONDS = 15;
@@ -21,13 +22,13 @@ function MobileAuth({mode}) {
     const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
 
     const router = useRouter();
+    const {fetchUser} = useAuth();
 
     useEffect(() => {
         if (seconds <= 0) return;
         const timer = setInterval(() => setSeconds((s) => s - 1), 1000);
         return () => clearInterval(timer);
     }, [seconds]);
-
 
     async function sendOtp() {
         if (isSendingOtp) return;
@@ -82,7 +83,6 @@ function MobileAuth({mode}) {
         }
     }
 
-
     async function updateOtp(index, value) {
         const digit = value.replace(/[^0-9]/g, "").slice(-1);
         setOtp((prev) => {
@@ -94,7 +94,6 @@ function MobileAuth({mode}) {
             otpRefs.current[index + 1]?.focus();
         }
     }
-
 
     async function verifyOtp() {
         if (isVerifyingOtp) return;
@@ -125,6 +124,8 @@ function MobileAuth({mode}) {
 
             if (res.ok) {
                 toast.success(data.message);
+
+                fetchUser();
 
                 setTimeout(() => {
                     router.push("/");
@@ -181,12 +182,12 @@ function MobileAuth({mode}) {
                         className="w-full mt-2 px-4 py-3 rounded-xl text-sm bg-bg-soft border border-border outline-none text-text text-left placeholder:text-text-soft"
                     />
 
-                    <button onClick={sendOtp} disabled={!agreed || isSendingOtp}
+                    <button onClick={sendOtp} disabled={(!agreed || isSendingOtp) && mode === "register"}
                             className="mt-5 w-full rounded-full bg-gold py-3.5 text-sm font-bold text-black disabled:opacity-50">
                         {isSendingOtp ? <Loader size={"sm"}/> : "دریافت کد تایید"}
                     </button>
 
-                    <label className="flex items-start gap-2 mt-5 text-xs text-text-soft cursor-pointer">
+                    {mode === "register" && (<label className="flex items-start gap-2 mt-5 text-xs text-text-soft cursor-pointer">
                         <input
                             type="checkbox"
                             checked={agreed}
@@ -198,7 +199,7 @@ function MobileAuth({mode}) {
                             <Link href="/terms" className="font-semibold text-text">قوانین و مقررات</Link>
                             {" "}دانه‌کار موافقم
                         </span>
-                    </label>
+                    </label>)}
                 </div>
             )}
 
@@ -234,7 +235,7 @@ function MobileAuth({mode}) {
                         )}
                     </div>
 
-                    <button onClick={verifyOtp} type={"button"} disabled={isVerifyingOtp}
+                    <button onClick={verifyOtp} type={"button"} disabled={isVerifyingOtp && mode === "register"}
                             className="w-full mt-5 py-3.5 rounded-full font-bold text-sm bg-gold text-on-gold">
                         {isVerifyingOtp ? <Loader size={"sm"}/> : "تایید و ساخت حساب"}
                     </button>
