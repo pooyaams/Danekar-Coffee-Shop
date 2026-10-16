@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Sun, Moon, ShoppingCart, Leaf, Truck, Award, Users } from "lucide-react";
-import ShopHeader from "@/components/modules/ShopHeader";
+import ShopHeader from "@/components/modules/MainHeader";
 
 // ================= داده‌ها =================
 const STATS = [

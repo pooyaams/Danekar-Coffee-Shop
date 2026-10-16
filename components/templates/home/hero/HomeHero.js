@@ -2,14 +2,13 @@ import React from 'react';
 import {
     ArrowLeft, Leaf, Star
 } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
 
-const HERO_STATS = [
-    {num: "+۱۲۰۰", label: "مشتری راضی"},
-    {num: "۴.۸", label: "میانگین امتیاز"},
-    {num: "۲۴", label: "مبدأ دان قهوه"},
-];
+async function HomeHero({data}) {
 
-function HomeHero() {
+    const {product, stats} = data;
+
     return (
         <section
 
@@ -35,20 +34,20 @@ function HomeHero() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4">
-                    <a href="#shop"
-                       className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-gold text-on-gold">
+                    <Link href="/shop"
+                          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-gold text-on-gold">
                         مشاهده فروشگاه
                         <ArrowLeft size={16}/>
-                    </a>
-                    <a href="#about" className="text-sm font-semibold underline underline-offset-4 text-text">
+                    </Link>
+                    <Link href="/aboutus" className="text-sm font-semibold underline underline-offset-4 text-text">
                         داستان ما را بخوانید
-                    </a>
+                    </Link>
                 </div>
 
                 <div className="flex items-center gap-6 mt-10 pt-8 border-t border-border">
-                    {HERO_STATS.map((stat) => (
+                    {stats.map((stat) => (
                         <div key={stat.label}>
-                            <div className="text-xl font-extrabold text-text">{stat.num}</div>
+                            <div className="text-xl font-extrabold text-text">{stat.value}</div>
                             <div className="text-xs text-text-soft">{stat.label}</div>
                         </div>
                     ))}
@@ -59,13 +58,14 @@ function HomeHero() {
             <div className="relative flex justify-center">
                 <div
                     className="w-full max-w-sm rounded-3xl overflow-hidden relative bg-surface border border-border shadow-2xl">
-                    {/*<img*/}
-                    {/*    src="https://www.images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=700&auto=format&fit=crop"*/}
-                    {/*    alt="یرگاچف اتیوپی"*/}
-                    {/*    width={700}*/}
-                    {/*    height={400}*/}
-                    {/*    className="w-full h-56 object-cover"*/}
-                    {/*/>*/}
+
+                    <Image
+                        src={product?.images[0]}
+                        alt={product?.name}
+                        width={700}
+                        height={400}
+                        className="w-full h-56 object-cover"
+                    />
 
                     <div className="relative">
                         <div className="absolute right-0 left-0 -top-2.5 flex justify-between px-3">
@@ -77,35 +77,47 @@ function HomeHero() {
 
                     <div className="p-6 pt-8">
                         <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-soft-light text-on-gold-soft">
-                  کارت چشایی
-                </span>
+                            {
+                                product?.badge ? (
+                                    <span
+                                    className="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-soft-light text-on-gold-soft">
+                                        {product?.badge}
+                                    </span>) : (<span></span>)
+                            }
                             <div className="flex items-center gap-0.5">
-                                {[1, 2, 3, 4, 5].map((i) => (
+                                {Array.from({length: 5 - Math.floor(product?.ratingAverage)}).map((i) => (
                                     <Star key={i} size={13}
-                                          className={4.8 >= i - 0.4 ? "fill-yellow text-yellow" : "text-yellow"}/>
+                                          className={"text-yellow"}/>
+                                ))}
+                                {Array.from({length: Math.floor(product?.ratingAverage)}).map((i) => (
+                                    <Star key={i} size={13}
+                                          className={"text-yellow fill-yellow"}/>
                                 ))}
                             </div>
                         </div>
 
-                        <h3 className="text-xl font-extrabold mt-3 text-text">یرگاچف اتیوپی</h3>
-                        <p className="text-sm mt-1 text-text-soft">مبدأ: منطقه یرگاچف، اتیوپی</p>
+                        <h3 className="text-xl font-extrabold mt-3 text-text">{product?.name}</h3>
+                        <p className="text-sm mt-1 text-text-soft"> مبدأ: {product?.origin}</p>
 
                         <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                            {[
-                                ["روست", "روشن"],
-                                ["فرآوری", "واشد"],
-                                ["ارتفاع", "۲۰۰۰m"],
-                            ].map(([k, v]) => (
-                                <div key={k} className="rounded-xl py-2 bg-bg-soft">
-                                    <div className="text-[10px] text-text-soft">{k}</div>
-                                    <div className="text-xs font-bold mt-0.5 text-text">{v}</div>
-                                </div>
-                            ))}
+
+                            <div className="rounded-xl py-2 bg-bg-soft">
+                                <div className="text-[10px] text-text-soft">رست</div>
+                                <div className="text-xs font-bold mt-0.5 text-text">{product?.roast}</div>
+                            </div>
+                            <div className="rounded-xl py-2 bg-bg-soft">
+                                <div className="text-[10px] text-text-soft">فرآوری</div>
+                                <div className="text-xs font-bold mt-0.5 text-text">{product?.process}</div>
+                            </div>
+                            <div className="rounded-xl py-2 bg-bg-soft">
+                                <div className="text-[10px] text-text-soft">ارتفاع</div>
+                                <div className="text-xs font-bold mt-0.5 text-text">{product?.altitude}</div>
+                            </div>
                         </div>
 
                         <div className="flex items-center justify-between mt-5">
-                            <span className="text-lg font-extrabold text-text">۲۸۵,۰۰۰ تومان</span>
+                            <span
+                                className="text-lg font-extrabold text-text">{product?.variants[0].price.toLocaleString("fa-IR")} تومان </span>
                             <button className="text-xs font-bold px-4 py-2 rounded-full bg-gold text-on-gold">افزودن
                                 به سبد
                             </button>

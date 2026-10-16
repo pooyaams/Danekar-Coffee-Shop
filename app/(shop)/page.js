@@ -3,13 +3,17 @@ import RecommendedProducts from "@/components/templates/home/recommendedProducts
 import Features from "@/components/templates/home/features/Features";
 import LastArticles from "@/components/templates/home/lastArticles/LastArticles";
 import NewsLetter from "@/components/templates/home/newsLetter/NewsLetter";
+import {getHeroData} from "@/lib/getHeroData";
 
 
-export default function HomePage() {
+export default async function HomePage() {
+
+    const heroData = await getHeroData();
+
 
     return (
         <>
-            <HomeHero />
+            <HomeHero data={heroData} />
 
             <RecommendedProducts />
 
