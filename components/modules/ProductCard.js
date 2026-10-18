@@ -7,8 +7,6 @@ import Image from "next/image";
 
 function ProductCard({product}) {
 
-    console.log(product)
-
     const discount =
         product?.variants[0].oldPrice && product?.variants[0].oldPrice > product?.variants[0].price
             ? Math.round(
