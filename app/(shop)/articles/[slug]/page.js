@@ -1,9 +1,7 @@
 "use client";
 
 import {useEffect, useState} from "react";
-import Image from "next/image";
 import {Sun, Moon, ShoppingCart, Send} from "lucide-react";
-import ShopHeader from "@/components/modules/ShopHeader";
 
 // ================= داده‌ها =================
 const ARTICLE = {

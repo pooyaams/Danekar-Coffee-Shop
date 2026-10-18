@@ -1,5 +1,5 @@
 import HomeHero from "@/components/templates/home/hero/HomeHero";
-import RecommendedProducts from "@/components/templates/home/recommendedProducts/RecommendedProducts";
+import Products from "@/components/templates/home/Products/Products";
 import Features from "@/components/templates/home/features/Features";
 import LastArticles from "@/components/templates/home/lastArticles/LastArticles";
 import NewsLetter from "@/components/templates/home/newsLetter/NewsLetter";
@@ -15,7 +15,7 @@ export default async function HomePage() {
         <>
             <HomeHero data={heroData} />
 
-            <RecommendedProducts />
+            <Products />
 
             <Features />
 

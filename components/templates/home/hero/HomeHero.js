@@ -54,7 +54,6 @@ async function HomeHero({data}) {
                 </div>
             </div>
 
-            {/* کارت چشایی */}
             <div className="relative flex justify-center">
                 <div
                     className="w-full max-w-sm rounded-3xl overflow-hidden relative bg-surface border border-border shadow-2xl">
@@ -85,12 +84,12 @@ async function HomeHero({data}) {
                                     </span>) : (<span></span>)
                             }
                             <div className="flex items-center gap-0.5">
-                                {Array.from({length: 5 - Math.floor(product?.ratingAverage)}).map((i) => (
-                                    <Star key={i} size={13}
+                                {Array.from({length: 5 - Math.floor(product?.ratingAverage)}).map((_, index) => (
+                                    <Star key={`empty-${index}`} size={13}
                                           className={"text-yellow"}/>
                                 ))}
-                                {Array.from({length: Math.floor(product?.ratingAverage)}).map((i) => (
-                                    <Star key={i} size={13}
+                                {Array.from({length: Math.floor(product?.ratingAverage)}).map((_, index) => (
+                                    <Star key={`fill-${index}`} size={13}
                                           className={"text-yellow fill-yellow"}/>
                                 ))}
                             </div>

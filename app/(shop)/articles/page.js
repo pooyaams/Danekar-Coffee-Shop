@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Sun, Moon, ShoppingCart } from "lucide-react";
-import ShopHeader from "@/components/modules/ShopHeader";
 
 // ================= داده‌ها =================
 const CATEGORIES = ["همه", "دم‌آوری", "تجهیزات", "مبدأ‌شناسی", "اخبار"];
