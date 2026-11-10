@@ -1,4 +1,4 @@
-export default function Spinner({ size = "md", className = "" }) {
+export default function Loader({ size = "md", className = "" }) {
     const sizes = {
         sm: "w-4 h-4 border-2",
         md: "w-5 h-5 border-2",

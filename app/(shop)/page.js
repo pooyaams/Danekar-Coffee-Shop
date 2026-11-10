@@ -10,7 +10,6 @@ export default async function HomePage() {
 
     const heroData = await getHeroData();
 
-
     return (
         <>
             <HomeHero data={heroData} />

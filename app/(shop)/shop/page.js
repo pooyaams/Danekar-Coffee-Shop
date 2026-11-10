@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
-    Sun, Moon, ShoppingCart, ChevronDown,
+    ChevronDown,
     SlidersHorizontal, Grid2x2, List, X, Star,
 } from "lucide-react";
-import ShopHeader from "@/components/modules/ShopHeader";
 
 // ================= داده‌ها =================
 const CATEGORIES = ["اسپرسو", "دان کامل", "آسیاب‌شده", "کپسول", "لوازم دم‌آوری"];

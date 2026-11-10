@@ -1,0 +1,60 @@
+import {getCurrentUser} from "@/lib/auth";
+import mongoose from "mongoose";
+import {connectToDB} from "@/lib/mongodb";
+import Product from "@/models/product";
+import Cart from "@/models/cart";
+
+export async function GET(req) {
+    try {
+        const user = await getCurrentUser();
+
+        if (!user?.userId) {
+            return Response.json(
+                { isInCart: false },
+                { status: 200 }
+            );
+        }
+
+        const { searchParams } = new URL(req.url);
+
+        const productId = searchParams.get("productId");
+        const variantId = searchParams.get("variantId");
+        const grind = searchParams.get("grind") ?? "";
+
+        if (
+            !mongoose.Types.ObjectId.isValid(productId) ||
+            !mongoose.Types.ObjectId.isValid(variantId)
+        ) {
+            return Response.json(
+                { message: "شناسه محصول یا تنوع معتبر نیست." },
+                { status: 400 }
+            );
+        }
+
+        await connectToDB();
+
+        const cart = await Cart.findOne({
+            user: user.userId,
+        }).lean();
+
+        const cartItem = cart?.items.find((item) => {
+            return (
+                item.product.toString() === productId &&
+                item.variantId.toString() === variantId &&
+                item.grind === grind
+            );
+        });
+
+        return Response.json({
+            isInCart: Boolean(cartItem),
+            quantity: cartItem?.quantity ?? 0,
+        });
+    } catch (err) {
+        console.error("Check cart error:", err);
+
+        return Response.json(
+            { message: "خطا در بررسی سبد خرید." },
+            { status: 500 }
+        );
+    }
+}

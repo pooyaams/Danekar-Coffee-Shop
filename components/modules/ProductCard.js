@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import {toToman} from "@/lib/utils";
 import Image from "next/image";
+import Link from "next/link";
 
 function ProductCard({product}) {
 
@@ -53,7 +54,10 @@ function ProductCard({product}) {
             <div className="p-3.5 md:p-4">
                 <div className="flex items-center justify-between mb-1">
                     {
-                        product?.roast && (<span className="text-[10px] font-bold text-text-soft">رست {product?.roast}</span>)
+                        product?.productType === "coffee" ?
+                            (<span className="text-[10px] font-bold text-text-soft">رست {product?.details.roast}</span>)
+                            :
+                            (<span className="text-[10px] font-bold text-text-soft">ظرفیت {product?.details.capacity}</span>)
                     }
 
                     <div className="flex items-center gap-0.5">
@@ -69,7 +73,7 @@ function ProductCard({product}) {
                 </div>
 
 
-                <h3 className="font-bold text-sm md:text-base leading-snug text-text">{product?.name}</h3>
+                <Link href={`/product/${product?.slug}`} className="font-bold text-sm md:text-base leading-snug text-text">{product?.name}</Link>
                 <p className="text-xs mt-1 line-clamp-1 text-text-soft">{product?.notes}</p>
 
                 <div className="flex items-center gap-2 mt-3">

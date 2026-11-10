@@ -96,30 +96,27 @@ async function HomeHero({data}) {
                         </div>
 
                         <h3 className="text-xl font-extrabold mt-3 text-text">{product?.name}</h3>
-                        <p className="text-sm mt-1 text-text-soft"> مبدأ: {product?.origin}</p>
+                        <p className="text-sm mt-1 text-text-soft"> مبدأ: {product?.details.origin}</p>
 
                         <div className="grid grid-cols-3 gap-2 mt-4 text-center">
 
                             <div className="rounded-xl py-2 bg-bg-soft">
                                 <div className="text-[10px] text-text-soft">رست</div>
-                                <div className="text-xs font-bold mt-0.5 text-text">{product?.roast}</div>
+                                <div className="text-xs font-bold mt-0.5 text-text">{product?.details.roast}</div>
                             </div>
                             <div className="rounded-xl py-2 bg-bg-soft">
                                 <div className="text-[10px] text-text-soft">فرآوری</div>
-                                <div className="text-xs font-bold mt-0.5 text-text">{product?.process}</div>
+                                <div className="text-xs font-bold mt-0.5 text-text">{product?.details.process}</div>
                             </div>
                             <div className="rounded-xl py-2 bg-bg-soft">
                                 <div className="text-[10px] text-text-soft">ارتفاع</div>
-                                <div className="text-xs font-bold mt-0.5 text-text">{product?.altitude}</div>
+                                <div className="text-xs font-bold mt-0.5 text-text">{product?.details.altitude}</div>
                             </div>
                         </div>
 
                         <div className="flex items-center justify-between mt-5">
                             <span
                                 className="text-lg font-extrabold text-text">{product?.variants[0].price.toLocaleString("fa-IR")} تومان </span>
-                            <button className="text-xs font-bold px-4 py-2 rounded-full bg-gold text-on-gold">افزودن
-                                به سبد
-                            </button>
                         </div>
                     </div>
                 </div>
