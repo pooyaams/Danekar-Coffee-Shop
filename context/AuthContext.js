@@ -1,6 +1,7 @@
 "use client"
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
 import {toast} from "sonner";
+import {useCart} from "@/context/CartContext";
 
 export const AuthContext = createContext(null);
 
@@ -45,9 +46,11 @@ function AuthProvider({children}) {
 
         if (res.ok) {
             toast.success("با موفقیت از حساب خود خارج شدید.")
-            setUser(null)
+            setUser(null);
+            return true;
         }else {
-            toast.error("خطا رد خروج از حساب کاربری")
+            toast.error("خطا رد خروج از حساب کاربری");
+            return false;
         }
     }, [])
 

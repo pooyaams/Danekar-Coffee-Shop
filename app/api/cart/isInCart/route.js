@@ -1,6 +1,6 @@
-import {getCurrentUser} from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import mongoose from "mongoose";
-import {connectToDB} from "@/lib/mongodb";
+import { connectToDB } from "@/lib/mongodb";
 import Product from "@/models/product";
 import Cart from "@/models/cart";
 
@@ -9,17 +9,17 @@ export async function GET(req) {
         const user = await getCurrentUser();
 
         if (!user?.userId) {
-            return Response.json(
-                { isInCart: false },
-                { status: 200 }
-            );
+            return Response.json({
+                isInCart: false,
+                quantity: 0,
+            });
         }
 
         const { searchParams } = new URL(req.url);
 
         const productId = searchParams.get("productId");
         const variantId = searchParams.get("variantId");
-        const grind = searchParams.get("grind") ?? "";
+        const grind = searchParams.get("grind");
 
         if (
             !mongoose.Types.ObjectId.isValid(productId) ||
@@ -33,22 +33,42 @@ export async function GET(req) {
 
         await connectToDB();
 
+        const product = await Product.findById(productId)
+            .select("productType")
+            .lean();
+
+        if (!product) {
+            return Response.json(
+                { message: "محصول یافت نشد." },
+                { status: 404 }
+            );
+        }
+
+        const needsGrind = product.productType === "coffee";
+
         const cart = await Cart.findOne({
             user: user.userId,
         }).lean();
 
         const cartItem = cart?.items.find((item) => {
-            return (
-                item.product.toString() === productId &&
-                item.variantId.toString() === variantId &&
-                item.grind === grind
-            );
+            const sameProduct =
+                item.product.toString() === productId;
+
+            const sameVariant =
+                item.variantId.toString() === variantId;
+
+            const sameGrind = needsGrind
+                ? item.grind === grind
+                : !item.grind;
+
+            return sameProduct && sameVariant && sameGrind;
         });
 
         return Response.json({
             isInCart: Boolean(cartItem),
             quantity: cartItem?.quantity ?? 0,
         });
+
     } catch (err) {
         console.error("Check cart error:", err);
 

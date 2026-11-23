@@ -7,6 +7,7 @@ import Image from "next/image";
 import {toast} from "sonner";
 import AppSkeleton from "@/components/ui/AppSkeleton";
 import useDebounce from "@/hooks/useDebounce";
+import { useCart } from "@/context/CartContext";
 
 const GRIND_OPTIONS = ["دان کامل (بدون آسیاب)", "آسیاب اسپرسو", "آسیاب درسیو / فیلتر", "آسیاب فرنچ‌پرس"];
 
@@ -14,7 +15,10 @@ function ProductDetail({product}) {
     const [activeImage, setActiveImage] = useState(0);
 
     const [variant, setVariant] = useState(product.variants[0]);
-    const [grind, setGrind] = useState(GRIND_OPTIONS[0]);
+    const [grind, setGrind] = useState(() => {
+        if (product.productType === "coffee") return GRIND_OPTIONS[0]
+        else return undefined
+    });
     const [quantity, setQuantity] = useState(1);
     const [cartQuantity, setCartQuantity] = useState(0);
     const [wished, setWished] = useState(product.isWished);
@@ -22,6 +26,8 @@ function ProductDetail({product}) {
     const [isCheckingCart, setIsCheckingCart] = useState(false);
 
     const debouncedQuantity = useDebounce(quantity, 1500);
+
+    const { syncCartCount } = useCart();
 
     const selectedVariant = product.variants.find(
         (v) => v.label === variant.label
@@ -51,8 +57,9 @@ function ProductDetail({product}) {
 
         if (res.ok) {
             toast.success(data.message);
-            setInCart(true)
-        }else {
+            setInCart(true);
+            syncCartCount(data.cartCount);
+        } else {
             toast.error(data.message);
         }
     }
@@ -72,7 +79,7 @@ function ProductDetail({product}) {
                 const params = new URLSearchParams({
                     productId: product._id,
                     variantId: selectedVariant._id,
-                    grind: grind ?? "",
+                    grind: grind,
                 });
 
                 const res = await fetch(`/api/cart/isInCart?${params}`, {
@@ -85,6 +92,7 @@ function ProductDetail({product}) {
                 }
 
                 const data = await res.json();
+
                 setInCart(data.isInCart);
 
                 const initialQuantity = data.isInCart ? data.quantity : 1;

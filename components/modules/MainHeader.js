@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,11 +9,14 @@ import {
 import {useTheme} from "@/context/ThemeContext";
 import {useAuth} from "@/context/AuthContext";
 import UserProfile from "@/components/modules/UserProfile";
+import { useCart } from "@/context/CartContext";
 
-export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
+export default function ShopHeader({ wishCount = 0 }) {
 
     const [mobileOpen, setMobileOpen] = useState(false);
+
     const {user, isLoading, isAuthenticated, logout} = useAuth();
+    const { cartCount, clearCart } = useCart();
 
     const pathname = usePathname();
 
@@ -31,6 +34,14 @@ export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
 
     // ---------- Theme ----------
     const {theme, toggleTheme} = useTheme();
+
+    const handleLogout = async () => {
+        const isSuccess = await logout();
+
+        if (isSuccess) {
+            clearCart();
+        }
+    }
 
     return (
         <header className="sticky top-0 z-50 backdrop-blur-md border-b border-border bg-bg/85">
@@ -74,15 +85,19 @@ export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
                         )}
                     </Link>
 
-                    <Link href={"/cart"} aria-label="سبد خرید" className="relative p-2 rounded-full hover:opacity-70 text-text">
-                        <ShoppingCart size={19}/>
-                        {cartCount > 0 && (
-                            <span
-                                className="absolute -top-0.5 -left-0.5 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold bg-gold text-on-gold">
-                                {cartCount.toLocaleString("fa-IR")}
-                              </span>
-                        )}
-                    </Link>
+                    {
+                        pathname !== "/cart" && (
+                            <Link href={"/cart"} aria-label="سبد خرید" className="relative p-2 rounded-full hover:opacity-70 text-text">
+                                <ShoppingCart size={19}/>
+                                {cartCount > 0 && (
+                                    <span
+                                        className="absolute -top-0.5 -left-0.5 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold bg-gold text-on-gold">
+                                        {cartCount.toLocaleString("fa-IR")}
+                                    </span>
+                                )}
+                            </Link>
+                        )
+                    }
 
                     <button onClick={toggleTheme} aria-label="تغییر حالت رنگ" className="p-2 rounded-full hover:opacity-70 text-text">
                         {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
@@ -104,7 +119,7 @@ export default function ShopHeader({ wishCount = 0, cartCount = 2 }) {
                             </Link>
                         </div>
                     ) : (
-                        <UserProfile user={user} isLoading={isLoading} logout={logout}/>
+                        <UserProfile user={user} isLoading={isLoading} logout={handleLogout}/>
                     )}
                 </div>
             </div>

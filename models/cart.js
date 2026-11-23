@@ -13,8 +13,7 @@ const cartItemSchema = new mongoose.Schema({
     grind: {
         type: String,
         enum: ["دان کامل (بدون آسیاب)", "آسیاب اسپرسو", "آسیاب درسیو / فیلتر", "آسیاب فرنچ‌پرس"],
-        default: "دان کامل (بدون آسیاب)",
-        required: true,
+        default: undefined,
     },
     quantity: {
         type: Number,
