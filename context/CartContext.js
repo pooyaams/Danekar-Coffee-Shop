@@ -11,7 +11,18 @@ import {
 
 import { toast } from "sonner";
 
+import { validateCartItems } from "@/lib/cartValidation";
+
 const CartContext = createContext(null);
+
+function prepareCartItems(items) {
+    return validateCartItems(items).map((item) => ({
+        ...item,
+        totalPrice: item.isValid && item.variant
+            ? item.variant.price * item.quantity
+            : 0,
+    }));
+}
 
 export function CartProvider({ children, initialCartCount = 0 }) {
     const [cartItems, setCartItems] = useState(null);
@@ -32,7 +43,7 @@ export function CartProvider({ children, initialCartCount = 0 }) {
     const updateQuantity = useCallback(async (item, newQuantity) => {
         const itemId = item?._id;
 
-        if (!itemId || !item.product || !item.variant) {
+        if (!itemId) {
             return false;
         }
 
@@ -40,11 +51,7 @@ export function CartProvider({ children, initialCartCount = 0 }) {
             return false;
         }
 
-        if (
-            !Number.isInteger(newQuantity) ||
-            newQuantity < 1 ||
-            newQuantity > item.variant.stock
-        ) {
+        if (!Number.isInteger(newQuantity) || newQuantity < 1) {
             return false;
         }
 
@@ -56,19 +63,19 @@ export function CartProvider({ children, initialCartCount = 0 }) {
 
         pendingItems.current.add(itemId);
 
-        // به‌روزرسانی خوش‌بینانه
         setCartItems((prev) => {
             if (!prev) return prev;
 
-            return prev.map((cartItem) =>
+            const updatedItems = prev.map((cartItem) =>
                 cartItem._id === itemId
                     ? {
                         ...cartItem,
                         quantity: newQuantity,
-                        totalPrice: item.variant.price * newQuantity,
                     }
                     : cartItem
             );
+
+            return prepareCartItems(updatedItems);
         });
 
         try {
@@ -78,43 +85,41 @@ export function CartProvider({ children, initialCartCount = 0 }) {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    productId: item.product._id,
-                    variantId: item.variant._id,
+                    itemId,
                     quantity: newQuantity,
-                    ...(item.product.productType === "coffee" && {
-                        grind: item.grind,
-                    }),
                 }),
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "تغییر تعداد ناموفق بود.");
+                throw new Error(
+                    data.message || "تغییر تعداد ناموفق بود."
+                );
             }
 
             return true;
-
         } catch (error) {
-            // بازگرداندن مقدار قبلی در صورت شکست درخواست
             setCartItems((prev) => {
                 if (!prev) return prev;
 
-                return prev.map((cartItem) =>
+                const restoredItems = prev.map((cartItem) =>
                     cartItem._id === itemId
                         ? {
                             ...cartItem,
                             quantity: previousQuantity,
-                            totalPrice: item.variant.price * previousQuantity,
                         }
                         : cartItem
                 );
+
+                return prepareCartItems(restoredItems);
             });
 
-            toast.error(error.message || "تغییر تعداد ناموفق بود.");
+            toast.error(
+                error.message || "تغییر تعداد ناموفق بود."
+            );
 
             return false;
-
         } finally {
             pendingItems.current.delete(itemId);
         }
@@ -159,13 +164,14 @@ export function CartProvider({ children, initialCartCount = 0 }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "حذف محصول ناموفق بود.");
+                throw new Error(
+                    data.message || "حذف محصول ناموفق بود."
+                );
             }
 
             setCartCount((prev) => Math.max(0, prev - 1));
 
             return true;
-
         } catch (error) {
             setCartItems((prev) => {
                 if (!prev) return prev;
@@ -184,13 +190,14 @@ export function CartProvider({ children, initialCartCount = 0 }) {
                     removedItem
                 );
 
-                return restoredItems;
+                return prepareCartItems(restoredItems);
             });
 
-            toast.error(error.message || "حذف محصول ناموفق بود.");
+            toast.error(
+                error.message || "حذف محصول ناموفق بود."
+            );
 
             return false;
-
         } finally {
             pendingItems.current.delete(itemId);
         }
@@ -201,7 +208,6 @@ export function CartProvider({ children, initialCartCount = 0 }) {
         setCartCount(0);
     }, []);
 
-
     const value = useMemo(() => ({
         cartItems,
         cartCount,
@@ -209,7 +215,7 @@ export function CartProvider({ children, initialCartCount = 0 }) {
         syncCartCount,
         updateQuantity,
         removeItem,
-        clearCart
+        clearCart,
     }), [
         cartItems,
         cartCount,
@@ -217,7 +223,7 @@ export function CartProvider({ children, initialCartCount = 0 }) {
         syncCartCount,
         updateQuantity,
         removeItem,
-        clearCart
+        clearCart,
     ]);
 
     return (
