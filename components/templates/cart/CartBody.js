@@ -6,12 +6,12 @@ import {toToman} from "@/lib/utils"
 import Link from "next/link";
 import EmptyCart from "@/components/templates/cart/EmptyCart";
 import { useCart } from "@/context/CartContext";
-import {toast} from "sonner";
-
+import { calculateCartSummary } from "@/lib/cartSummary";
+import {verifyCouponCode} from "@/lib/verifyCoupon";
 
 function CartBody({cart}) {
     const [couponInput, setCouponInput] = useState("");
-    const [appliedCoupon, setAppliedCoupon] = useState("");
+    const [appliedCoupon, setAppliedCoupon] = useState(null);
     const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
     const [couponMsg, setCouponMsg] = useState("");
 
@@ -28,25 +28,17 @@ function CartBody({cart}) {
 
     const cartItems = contextCartItems ?? cart.items;
 
-    const { summary } = cart;
+    console.log(cartItems)
 
-    // price
-    let totalProductsPrice = appliedCoupon?.totalPrice ?? cartItems.reduce((total, item) => {
-        if (
-            item.product?.isActive &&
-            item.variant &&
-            item.quantity <= item.variant.stock
-        ) {
-            return total + item.variant.price * item.quantity;
-        }
-
-        return total;
-    }, 0);
-    let discount = appliedCoupon?.discountAmount ?? 0;
-    const shippingFee = totalProductsPrice > 0
-        ? summary.shippingFee
-        : 0;
-    let totalPrice = (appliedCoupon?.finalPrice ?? totalProductsPrice) + shippingFee;
+    const {
+        subtotal: totalProductsPrice,
+        discountAmount: discount,
+        shippingFee,
+        totalPrice,
+    } = calculateCartSummary(
+        cartItems,
+        appliedCoupon?.discountAmount ?? 0
+    );
 
     const validateCoupon = async () => {
         if (!couponInput.trim()) {
@@ -57,21 +49,7 @@ function CartBody({cart}) {
         try {
             setIsCheckingCoupon(true);
 
-            const response = await fetch("/api/coupon/validate", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    code: couponInput,
-                }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message);
-            }
+            const data = await verifyCouponCode(couponInput);
 
             setAppliedCoupon(data);
             setCouponMsg(data.message);
@@ -188,8 +166,10 @@ function CartBody({cart}) {
                     <span className="text-lg font-extrabold text-text">{toToman(totalPrice)}</span>
                 </div>
 
-                <button className="w-full mt-6 py-3.5 rounded-full font-bold text-sm bg-gold text-on-gold">
-                    تکمیل خرید و پرداخت
+                <button type={"button"} className="w-full mt-6 py-3.5 rounded-full font-bold text-sm bg-gold text-on-gold">
+                    <Link href={appliedCoupon ? `/checkout?coupon=${appliedCoupon?.coupon?.code}` : "/checkout"}>
+                        تکمیل خرید و پرداخت
+                    </Link>
                 </button>
                 <a href="#" className="block text-center text-xs mt-3 text-text-soft hover:text-text">
                     ادامه‌ی خرید

@@ -6,7 +6,6 @@ const couponSchema = new mongoose.Schema(
         code: {
             type: String,
             required: true,
-            unique: true,
             trim: true,
             uppercase: true,
             minlength: 3,
@@ -27,6 +26,12 @@ const couponSchema = new mongoose.Schema(
         },
 
         usedCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        reservedCount: {
             type: Number,
             default: 0,
             min: 0,
@@ -64,14 +69,6 @@ const couponSchema = new mongoose.Schema(
         timestamps: true,
     }
 );
-
-couponSchema.pre("validate", function () {
-    if (this.isNew && !this.expiresAt && this.validityDays) {
-        this.expiresAt = new Date(
-            Date.now() + this.validityDays * 24 * 60 * 60 * 1000
-        );
-    }
-});
 
 couponSchema.index({ code: 1 }, { unique: true });
 

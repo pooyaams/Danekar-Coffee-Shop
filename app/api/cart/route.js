@@ -3,9 +3,9 @@ import mongoose from "mongoose";
 import {connectToDB} from "@/lib/mongodb";
 import Product from "@/models/product";
 import Cart from "@/models/cart";
+import { SHIPPING_FEE } from "@/lib/constants"
 
 const GRIND_OPTIONS = ["دان کامل (بدون آسیاب)", "آسیاب اسپرسو", "آسیاب درسیو / فیلتر", "آسیاب فرنچ‌پرس"];
-const SHIPPING_FEE = 150_000;
 
 
 export async function POST(req) {

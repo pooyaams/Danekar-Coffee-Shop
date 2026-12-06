@@ -1,4 +1,3 @@
-
 import { getCurrentUser } from "@/lib/auth";
 import { connectToDB } from "@/lib/mongodb";
 import Coupon from "@/models/coupon";

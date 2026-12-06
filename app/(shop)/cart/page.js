@@ -9,7 +9,8 @@ import CartHeader from "@/components/templates/cart/CartHeader";
 export default async function CartPage() {
 
     const userId = (await getCurrentUser())?.userId;
-    const cart = await getCart(userId);
+
+    const cart = await getCart();
 
     await connectToDB();
     const suggestProducts = await Product.find().limit(4).lean();
@@ -27,7 +28,7 @@ export default async function CartPage() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
                      {suggestProducts.map((product) => {
                          return (
-                             <div key={product.id} className="rounded-2xl overflow-hidden bg-surface border border-border">
+                             <div key={product._id} className="rounded-2xl overflow-hidden bg-surface border border-border">
                                  <img src={product.img} alt={product.name} width={400} height={300} className="w-full h-32 md:h-40 object-cover" />
                                  <div className="p-3">
                                      <div className="text-sm font-bold leading-snug text-text">{product.name}</div>
