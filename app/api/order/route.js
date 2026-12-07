@@ -19,6 +19,11 @@ import Coupon from "@/models/coupon";
 import CouponUsage from "@/models/couponUsage";
 import PaymentAttempt from "@/models/paymentAttempt";
 
+import {
+    findCartVariant,
+    validateCartItems,
+} from "@/lib/cartValidation";
+
 import { SHIPPING_FEE } from "@/lib/constants";
 
 export async function POST(req) {
@@ -149,6 +154,16 @@ export async function POST(req) {
             );
         }
 
+        if (!Array.isArray(body.cartSnapshot)) {
+            throw new ApiError(
+                "اطلاعات سبد خرید معتبر نیست.",
+                {
+                    status: 400,
+                    code: "INVALID_CART_SNAPSHOT",
+                }
+            );
+        }
+
         await connectToDB();
 
         session = await mongoose.startSession();
@@ -176,88 +191,93 @@ export async function POST(req) {
                 );
             }
 
+            const products = await Product.find({
+                _id: {
+                    $in: cart.items.map((item) => item.product),
+                },
+            }).session(session);
+
+            const productMap = new Map(
+                products.map((product) => [
+                    product._id.toString(),
+                    product,
+                ])
+            );
+
+            const preparedItems = cart.items.map((item) => {
+                const product = productMap.get(item.product.toString());
+
+                return {
+                    _id: item._id.toString(),
+                    product,
+                    variant: findCartVariant(product, item.variantId),
+                    grind: item.grind,
+                    quantity: item.quantity,
+                };
+            });
+
+            const validatedItems = validateCartItems(preparedItems);
+
+            const currentSnapshot = validatedItems.map((item) => ({
+                itemId: item._id,
+                quantity: item.quantity,
+                isValid: item.isValid,
+                validationError: item.validationError,
+                unitPrice: item.isValid ? item.variant.price : null,
+            }));
+
+            const normalizeSnapshot = (snapshot) =>
+                snapshot
+                    .map((item) => ({
+                        itemId: String(item.itemId),
+                        quantity: item.quantity,
+                        isValid: item.isValid,
+                        validationError: item.validationError ?? null,
+                        unitPrice: item.unitPrice ?? null,
+                    }))
+                    .sort((a, b) => a.itemId.localeCompare(b.itemId));
+
+            const expectedSnapshot = normalizeSnapshot(body.cartSnapshot);
+            const actualSnapshot = normalizeSnapshot(currentSnapshot);
+
+            const snapshotChanged =
+                JSON.stringify(expectedSnapshot) !==
+                JSON.stringify(actualSnapshot);
+
+            if (snapshotChanged) {
+                throw new ApiError(
+                    "وضعیت یا قیمت سبد خرید تغییر کرده است. لطفاً سبد خرید را دوباره بررسی کنید.",
+                    {
+                        status: 409,
+                        code: "CART_CHANGED",
+                    }
+                );
+            }
+
+            const validItems = validatedItems.filter(
+                (item) => item.isValid
+            );
+
+            if (validItems.length === 0) {
+                throw new ApiError(
+                    "هیچ محصول معتبری برای ثبت سفارش وجود ندارد.",
+                    {
+                        status: 400,
+                        code: "NO_VALID_ITEMS",
+                    }
+                );
+            }
+
             const orderItems = [];
             const stockRequirements = new Map();
 
             let subtotal = 0;
 
-            for (const item of cart.items) {
-                const quantity = item.quantity;
+            for (const item of validItems) {
+                const { product, variant, quantity } = item;
 
-                if (
-                    !Number.isInteger(quantity) ||
-                    quantity < 1
-                ) {
-                    throw new ApiError(
-                        "تعداد یکی از محصولات نامعتبر است.",
-                        {
-                            status: 400,
-                            code: "INVALID_QUANTITY",
-                            details: {
-                                productId: item.product.toString(),
-                                variantId: item.variantId.toString(),
-                            },
-                        }
-                    );
-                }
-
-                const product = await Product.findById(
-                    item.product
-                ).session(session);
-
-                if (!product) {
-                    throw new ApiError(
-                        "یکی از محصولات سبد خرید حذف شده است.",
-                        {
-                            status: 404,
-                            code: "PRODUCT_NOT_FOUND",
-                            details: {
-                                productId: item.product.toString(),
-                            },
-                        }
-                    );
-                }
-
-                if (!product.isActive) {
-                    throw new ApiError(
-                        "یکی از محصولات سبد خرید غیرفعال شده است.",
-                        {
-                            status: 409,
-                            code: "PRODUCT_INACTIVE",
-                            details: {
-                                productId: product._id.toString(),
-                                productName: product.name,
-                            },
-                        }
-                    );
-                }
-
-                const variant = product.variants.find(
-                    (v) =>
-                        v._id.toString() ===
-                        item.variantId.toString()
-                );
-
-                if (!variant) {
-                    throw new ApiError(
-                        "تنوع انتخاب‌شده برای یکی از محصولات معتبر نیست.",
-                        {
-                            status: 409,
-                            code: "VARIANT_NOT_FOUND",
-                            details: {
-                                productId: product._id.toString(),
-                                variantId: item.variantId.toString(),
-                            },
-                        }
-                    );
-                }
-
-                // تجمیع موجودی بر اساس محصول و تنوع
-                // درجه آسیاب در محاسبه موجودی نقشی ندارد.
                 const stockKey = `${product._id}:${variant._id}`;
-
-                const currentRequirement =
-                    stockRequirements.get(stockKey);
+                const currentRequirement = stockRequirements.get(stockKey);
 
                 if (currentRequirement) {
                     currentRequirement.quantity += quantity;
@@ -269,8 +289,7 @@ export async function POST(req) {
                     });
                 }
 
-                const itemTotalPrice =
-                    variant.price * quantity;
+                const itemTotalPrice = variant.price * quantity;
 
                 subtotal += itemTotalPrice;
 
