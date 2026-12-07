@@ -67,6 +67,7 @@ export async function GET(req) {
         return Response.json({
             isInCart: Boolean(cartItem),
             quantity: cartItem?.quantity ?? 0,
+            itemId: cartItem?._id?.toString() ?? null,
         });
 
     } catch (err) {

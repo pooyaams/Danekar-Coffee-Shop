@@ -57,6 +57,7 @@ function ProductDetail({product}) {
 
         if (res.ok) {
             toast.success(data.message);
+            setCartQuantity(quantity);
             setInCart(true);
             syncCartCount(data.cartCount);
         } else {

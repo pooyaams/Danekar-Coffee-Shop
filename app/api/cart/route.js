@@ -125,6 +125,7 @@ export async function POST(req) {
             {
                 message: "محصول با موفقیت به سبد خرید اضافه شد.",
                 cartCount: cart.items.length,
+                itemId: cart.items[cart.items.length - 1]._id.toString(),
             },
             { status: 201 }
         );
