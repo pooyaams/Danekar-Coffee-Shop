@@ -1,92 +1,125 @@
-import React from 'react';
-import {
-    Heart, Star
-} from "lucide-react";
-import {toToman} from "@/lib/utils";
+
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Star, ArrowLeft } from "lucide-react";
+import { toToman } from "@/lib/utils";
 
-function ProductCard({product}) {
+function ProductCard({ product }) {
+    const variant = product?.variants?.[0];
+    const rating = Math.min(5, Math.max(0, Number(product?.ratingAverage) || 0));
 
     const discount =
-        product?.variants[0].oldPrice && product?.variants[0].oldPrice > product?.variants[0].price
+        variant?.oldPrice > variant?.price
             ? Math.round(
-                ((product?.variants[0].oldPrice - product?.variants[0].price) / product?.variants[0].oldPrice) * 100
+                ((variant.oldPrice - variant.price) / variant.oldPrice) * 100
             )
             : 0;
 
-    return (
-        <div
-             className="rounded-2xl overflow-hidden bg-surface border border-border">
-            <div className="relative">
-                <Image
-                    src={product.images[0]}
-                    alt={product?.name}
-                    width={400}
-                    height={300}
-                    className="w-full h-36 md:h-48 object-cover"
-                />
+    const description =
+        product?.shortDescription ||
+        product?.details?.tastingNotes?.join("، ") ||
+        product?.category;
 
-                {discount !== 0 ? (
-                    <span
-                        className={`absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full text-white ${
-                            discount ? "bg-rust" : "bg-green"
-                        }`}
-                    >
-                      {discount} %
-                    </span>
-                ) : product?.badge && (
-                    <span
-                        className={"absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-gold-soft-light text-on-gold-soft"}
-                    >
-                      {product?.badge}
-                    </span>
+    const productInfo =
+        product?.productType === "coffee"
+            ? product?.details?.roast
+                ? `رست ${product.details.roast}`
+                : product?.category
+            : product?.details?.capacity
+                ? `ظرفیت ${product.details.capacity}`
+                : product?.category;
+
+    return (
+        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lg">
+            {/* تصویر محصول */}
+            <Link
+                href={`/product/${product.slug}`}
+                className="relative block aspect-[4/3] overflow-hidden bg-bg-soft"
+            >
+                {product?.images?.[0] ? (
+                    <Image
+                        src={product.images[0]}
+                        alt={product.name}
+                        fill
+                        sizes="(max-width: 768px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-text-soft">
+                        تصویر محصول
+                    </div>
                 )}
 
-                <button
-                    aria-label="افزودن به علاقه‌مندی‌ها"
-                    className="absolute top-2.5 left-2.5 w-8 h-8 rounded-full flex items-center justify-center bg-surface/80"
-                >
-                    <Heart size={15} className={product?.wished ? "fill-rust text-rust" : "text-text"}/>
-                </button>
-            </div>
+                {discount > 0 ? (
+                    <span className="absolute right-3 top-3 rounded-full bg-rust px-2.5 py-1 text-[10px] font-bold text-white">
+                        {discount}٪ تخفیف
+                    </span>
+                ) : product?.badge ? (
+                    <span className="absolute right-3 top-3 rounded-full bg-gold-soft-light px-2.5 py-1 text-[10px] font-bold text-on-gold-soft">
+                        {product.badge}
+                    </span>
+                ) : null}
+            </Link>
 
-            <div className="p-3.5 md:p-4">
-                <div className="flex items-center justify-between mb-1">
-                    {
-                        product?.productType === "coffee" ?
-                            (<span className="text-[10px] font-bold text-text-soft">رست {product?.details.roast}</span>)
-                            :
-                            (<span className="text-[10px] font-bold text-text-soft">ظرفیت {product?.details.capacity}</span>)
-                    }
+            {/* اطلاعات محصول */}
+            <div className="flex flex-1 flex-col p-3.5 md:p-4">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="truncate text-[10px] font-semibold text-text-soft md:text-xs">
+                        {productInfo}
+                    </span>
 
-                    <div className="flex items-center gap-0.5">
-                        {Array.from({length: 5 - Math.floor(product?.ratingAverage)}).map((_, index) => (
-                            <Star key={`empty-${index}`} size={13}
-                                  className={"text-yellow"}/>
-                        ))}
-                        {Array.from({length: Math.floor(product?.ratingAverage)}).map((_, index) => (
-                            <Star key={`fill-${index}`} size={13}
-                                  className={"text-yellow fill-yellow"}/>
-                        ))}
+                    <div
+                        className="flex shrink-0 items-center gap-1"
+                        title={`امتیاز ${rating.toFixed(1)} از ۵`}
+                    >
+                        <Star
+                            size={13}
+                            className="fill-gold text-gold"
+                        />
+                        <span className="text-[11px] font-bold text-text">
+                            {rating.toLocaleString("fa-IR", {
+                                maximumFractionDigits: 1,
+                            })}
+                        </span>
                     </div>
                 </div>
 
+                <Link
+                    href={`/product/${product.slug}`}
+                    className="line-clamp-1 text-sm font-extrabold leading-7 text-text transition-colors hover:text-gold md:text-base"
+                >
+                    {product.name}
+                </Link>
 
-                <Link href={`/product/${product?.slug}`} className="font-bold text-sm md:text-base leading-snug text-text">{product?.name}</Link>
-                <p className="text-xs mt-1 line-clamp-1 text-text-soft">{product?.notes}</p>
+                <p className="mt-1 line-clamp-2 min-h-9 text-[11px] leading-5 text-text-soft md:text-xs">
+                    {description || " "}
+                </p>
 
-                <div className="flex items-center gap-2 mt-3">
-                                        <span
-                                            className="font-extrabold text-sm md:text-base text-text">{toToman(product?.variants[0].price)}</span>
-                    {product?.variants[0]?.oldPrice && (
-                        <span
-                            className="text-[11px] line-through text-text-soft">{product?.variants[0]?.oldPrice.toLocaleString("fa-IR")}</span>
-                    )}
+                {/* قیمت و لینک */}
+                <div className="mt-auto flex items-end justify-between gap-2 border-t border-border pt-3">
+                    <div className="min-w-0">
+                        {discount > 0 && (
+                            <p className="mb-0.5 text-[10px] text-text-soft line-through">
+                                {toToman(variant.oldPrice)}
+                            </p>
+                        )}
+
+                        <p className="whitespace-nowrap text-sm font-black text-text md:text-base">
+                            {variant ? toToman(variant.price) : "ناموجود"}
+                        </p>
+                    </div>
+
+                    <Link
+                        href={`/product/${product.slug}`}
+                        aria-label={`مشاهده ${product.name}`}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold text-on-gold transition-colors hover:bg-gold/80"
+                    >
+                        <ArrowLeft size={17} />
+                    </Link>
                 </div>
-
             </div>
-        </div>
+        </article>
     );
 }
 
