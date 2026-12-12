@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import {useState} from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import {usePathname} from "next/navigation";
 import {
-    Sun, Moon, Search, Heart, ShoppingCart, Menu, X,
+    Sun, Moon, Search, Heart, ShoppingCart, Menu, X, LogIn,
 } from "lucide-react";
 import {useTheme} from "@/context/ThemeContext";
 import {useAuth} from "@/context/AuthContext";
 import UserProfile from "@/components/modules/UserProfile";
-import { useCart } from "@/context/CartContext";
+import {useCart} from "@/context/CartContext";
 
-export default function ShopHeader({ wishCount = 0 }) {
+export default function ShopHeader({wishCount = 0}) {
 
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const {user, isLoading, isAuthenticated, logout} = useAuth();
-    const { cartCount, clearCart } = useCart();
+    const {cartCount, clearCart} = useCart();
 
     const pathname = usePathname();
 
@@ -24,9 +24,11 @@ export default function ShopHeader({ wishCount = 0 }) {
     function isActive(href) {
         return href === "/" ? pathname === "/" : pathname.startsWith(href);
     }
+
     function navClass(href) {
         return isActive(href) ? "font-semibold text-text" : "hover:text-text";
     }
+
     function mobileNavClass(href, isFirst) {
         const base = isFirst ? "pt-3" : "";
         return isActive(href) ? `${base} font-semibold text-text` : `${base} text-text-soft`;
@@ -52,11 +54,12 @@ export default function ShopHeader({ wishCount = 0 }) {
                         aria-label="باز کردن منو"
                         className="md:hidden p-2 text-text"
                     >
-                        {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+                        {mobileOpen ? <X size={22}/> : <Menu size={22}/>}
                     </button>
 
                     <Link href="/" className="flex items-center gap-2">
-                        <div className="w-9 h-9 rounded-full flex items-center justify-center font-black text-sm bg-gold text-on-gold">
+                        <div
+                            className="w-9 h-9 rounded-full flex items-center justify-center font-black text-sm bg-gold text-on-gold">
                             دان
                         </div>
                         <span className="text-lg font-extrabold tracking-tight text-text">دانه‌کار</span>
@@ -73,13 +76,15 @@ export default function ShopHeader({ wishCount = 0 }) {
 
                 <div className="flex items-center gap-1.5 md:gap-3">
                     <button aria-label="جستجو" className="hidden sm:flex p-2 rounded-full hover:opacity-70 text-text">
-                        <Search size={19} />
+                        <Search size={19}/>
                     </button>
 
-                    <Link href={"/"} aria-label="علاقه‌مندی‌ها" className="relative hidden sm:flex p-2 rounded-full hover:opacity-70 text-text">
-                        <Heart size={19} />
+                    <Link href={"/"} aria-label="علاقه‌مندی‌ها"
+                          className="relative hidden sm:flex p-2 rounded-full hover:opacity-70 text-text">
+                        <Heart size={19}/>
                         {wishCount > 0 && (
-                            <span className="absolute -top-0.5 -left-0.5 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold bg-rust text-white">
+                            <span
+                                className="absolute -top-0.5 -left-0.5 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold bg-rust text-white">
                                 {wishCount}
                               </span>
                         )}
@@ -87,7 +92,8 @@ export default function ShopHeader({ wishCount = 0 }) {
 
                     {
                         pathname !== "/cart" && (
-                            <Link href={"/cart"} aria-label="سبد خرید" className="relative p-2 rounded-full hover:opacity-70 text-text">
+                            <Link href={"/cart"} aria-label="سبد خرید"
+                                  className="relative p-2 rounded-full hover:opacity-70 text-text">
                                 <ShoppingCart size={19}/>
                                 {cartCount > 0 && (
                                     <span
@@ -99,25 +105,36 @@ export default function ShopHeader({ wishCount = 0 }) {
                         )
                     }
 
-                    <button onClick={toggleTheme} aria-label="تغییر حالت رنگ" className="p-2 rounded-full hover:opacity-70 text-text">
-                        {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+                    <button onClick={toggleTheme} aria-label="تغییر حالت رنگ"
+                            className="p-2 rounded-full hover:opacity-70 text-text">
+                        {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
                     </button>
 
                     {!isAuthenticated && !isLoading ? (
-                        <div className="hidden sm:flex items-center gap-2 mr-1">
-                            <Link
-                                href={"/signup"}
-                                className="px-4 py-1.5 rounded-full text-sm font-semibold bg-gold text-on-gold"
-                            >
-                                ثبت‌نام
-                            </Link>
-                            <Link
-                                href={"/login"}
-                                className="px-4 py-1.5 rounded-full text-sm font-semibold border border-border text-text"
-                            >
-                                ورود
-                            </Link>
-                        </div>
+                        <>
+                            <div className="hidden sm:flex items-center gap-2 mr-1">
+                                <Link
+                                    href={"/signup"}
+                                    className="px-4 py-1.5 rounded-full text-sm font-semibold bg-gold text-on-gold"
+                                >
+                                    ثبت‌نام
+                                </Link>
+                                <Link
+                                    href={"/login"}
+                                    className="px-4 py-1.5 rounded-full text-sm font-semibold border border-border text-text"
+                                >
+                                    ورود
+                                </Link>
+                            </div>
+                            <div className="flex sm:hidden items-center gap-2 mr-1">
+                                <Link
+                                    href={"/login"}
+                                    className="px-4 py-1.5 rounded-full text-xs font-semibold bg-gold text-on-gold"
+                                >
+                                    ورود
+                                </Link>
+                            </div>
+                        </>
                     ) : (
                         <UserProfile user={user} isLoading={isLoading} logout={handleLogout}/>
                     )}
@@ -132,13 +149,16 @@ export default function ShopHeader({ wishCount = 0 }) {
                     <Link href="/shop" onClick={() => setMobileOpen(false)} className={mobileNavClass("/shop", false)}>
                         فروشگاه
                     </Link>
-                    <Link href="/articles" onClick={() => setMobileOpen(false)} className={mobileNavClass("/articles", false)}>
+                    <Link href="/articles" onClick={() => setMobileOpen(false)}
+                          className={mobileNavClass("/articles", false)}>
                         مقالات
                     </Link>
-                    <Link href="/aboutus" onClick={() => setMobileOpen(false)} className={mobileNavClass("/aboutus", false)}>
+                    <Link href="/aboutus" onClick={() => setMobileOpen(false)}
+                          className={mobileNavClass("/aboutus", false)}>
                         درباره ما
                     </Link>
-                    <Link href="/contact" onClick={() => setMobileOpen(false)} className={mobileNavClass("/contact", false)}>
+                    <Link href="/contact" onClick={() => setMobileOpen(false)}
+                          className={mobileNavClass("/contact", false)}>
                         تماس با ما
                     </Link>
                 </div>

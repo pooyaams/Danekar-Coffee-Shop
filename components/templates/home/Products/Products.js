@@ -3,8 +3,6 @@ import {
     ArrowLeft
 } from "lucide-react";
 import ProductCard from "@/components/modules/ProductCard";
-import {connectToDB} from "@/lib/mongodb";
-import Product from "@/models/product";
 import {getLastProducts, getProductsWithUserStats} from "@/lib/products";
 
 async function Products() {

@@ -3,14 +3,13 @@ import {User, ChevronDown, Heart, Mail } from "lucide-react";
 import AppSkeleton from "@/components/ui/AppSkeleton";
 import Link from "next/link";
 
-
 function UserProfile({user, isLoading, logout}) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
     return isLoading ?
         (<div className={"flex items-center space-x-3"}>
             <AppSkeleton circle={true} width={40} height={40} />
-            <AppSkeleton width={100} height={20} />
+            <div className={"hidden md:inline"}><AppSkeleton width={100} height={20} /></div>
         </div>)
         :
         (<div className="relative mr-1">
@@ -28,7 +27,7 @@ function UserProfile({user, isLoading, logout}) {
 
             {dropdownOpen && (
                 <div
-                    className="absolute right-0 mt-2 w-52 rounded-2xl shadow-xl overflow-hidden text-sm bg-surface border border-border">
+                    className="absolute left-0 mt-2 w-52 rounded-2xl shadow-xl overflow-hidden text-sm bg-surface border border-border">
                     <Link
                         href="/account/orders"
                         onClick={() => setDropdownOpen(false)}

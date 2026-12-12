@@ -8,8 +8,7 @@ import {toast} from "sonner";
 import AppSkeleton from "@/components/ui/AppSkeleton";
 import useDebounce from "@/hooks/useDebounce";
 import { useCart } from "@/context/CartContext";
-
-const GRIND_OPTIONS = ["دان کامل (بدون آسیاب)", "آسیاب اسپرسو", "آسیاب درسیو / فیلتر", "آسیاب فرنچ‌پرس"];
+import { GRIND_OPTIONS } from "@/lib/constants";
 
 function ProductDetail({product}) {
     const [activeImage, setActiveImage] = useState(0);
@@ -169,7 +168,7 @@ function ProductDetail({product}) {
                     <Image
                         src={product.images[activeImage]}
                         alt={product.name}
-                        width={800}
+                        width={200}
                         height={640}
                         className="w-full h-80 md:h-104 object-cover"
                     />
@@ -261,7 +260,7 @@ function ProductDetail({product}) {
                 </div>
 
                 <div className="flex items-baseline gap-3 mt-6">
-                    <span className="text-2xl font-extrabold text-text">{toToman(variant.price)}</span>
+                    <span className="text-2xl font-extrabold text-text">{isInStock ? toToman(variant.price) : "ناموجود"}</span>
                     <span className="text-sm text-text-soft">/ {variant.label}</span>
                 </div>
 
@@ -284,7 +283,7 @@ function ProductDetail({product}) {
                 </div>
 
                 {
-                    product.productType === "coffee" && (
+                    product.productType === "coffee" && product.category !== "کپسول" && (
                         <div className="mt-5">
                             <label className="text-xs font-bold mb-2 block text-text-soft">نوع آسیاب</label>
                             <select

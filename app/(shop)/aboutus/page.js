@@ -5,7 +5,6 @@ import Image from "next/image";
 import { Sun, Moon, ShoppingCart, Leaf, Truck, Award, Users } from "lucide-react";
 import ShopHeader from "@/components/modules/MainHeader";
 
-// ================= داده‌ها =================
 const STATS = [
     { num: "۲۰۱۸", label: "سال تأسیس" },
     { num: "+۱۲۰۰", label: "مشتری راضی" },
@@ -21,27 +20,13 @@ const VALUES = [
 ];
 
 const TEAM = [
-    { name: "پویا یوسفی", role: "بنیان‌گذار و مدیر محصول", img: "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=400&auto=format&fit=crop" },
-    { name: "سارا محمدی", role: "سرآشپز قهوه (Head Roaster)", img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop" },
+    { name: "پویا امیرصادقی", role: "بنیان‌گذار و مدیر محصول", img: "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=400&auto=format&fit=crop" },
+    { name: "سما معنوی", role: "سرآشپز قهوه (Head Roaster)", img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop" },
     { name: "امیر رضایی", role: "مسئول تدارکات و مبدأیابی", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop" },
 ];
 
 // ================= صفحه درباره ما =================
 export default function AboutPage() {
-    const [isDark, setIsDark] = useState(false);
-    useEffect(() => {
-        const stored = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const initialDark = stored ? stored === "dark" : prefersDark;
-        setIsDark(initialDark);
-        document.documentElement.classList.toggle("dark", initialDark);
-    }, []);
-    function toggleTheme() {
-        const next = !isDark;
-        setIsDark(next);
-        document.documentElement.classList.toggle("dark", next);
-        localStorage.setItem("theme", next ? "dark" : "light");
-    }
 
     return (
         <div className="bg-bg text-text min-h-screen transition-colors duration-300">

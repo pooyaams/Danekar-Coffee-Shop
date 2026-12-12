@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import Stars from "@/components/modules/Stars";
 
 async function HomeHero({data}) {
 
@@ -11,7 +12,6 @@ async function HomeHero({data}) {
 
     return (
         <section
-
             className="max-w-7xl mx-auto px-5 md:px-8 pt-12 md:pt-20 pb-16 grid md:grid-cols-2 gap-10 items-center">
             <div>
                 <div
@@ -61,7 +61,7 @@ async function HomeHero({data}) {
                     <Image
                         src={product?.images[0]}
                         alt={product?.name}
-                        width={700}
+                        width={400}
                         height={400}
                         className="w-full h-56 object-cover"
                     />
@@ -84,18 +84,13 @@ async function HomeHero({data}) {
                                     </span>) : (<span></span>)
                             }
                             <div className="flex items-center gap-0.5">
-                                {Array.from({length: 5 - Math.floor(product?.ratingAverage)}).map((_, index) => (
-                                    <Star key={`empty-${index}`} size={13}
-                                          className={"text-yellow"}/>
-                                ))}
-                                {Array.from({length: Math.floor(product?.ratingAverage)}).map((_, index) => (
-                                    <Star key={`fill-${index}`} size={13}
-                                          className={"text-yellow fill-yellow"}/>
-                                ))}
+                                <Stars rating={product?.ratingAverage}/>
                             </div>
                         </div>
 
-                        <h3 className="text-xl font-extrabold mt-3 text-text">{product?.name}</h3>
+                        <h3 className="text-xl font-extrabold mt-3 text-text">
+                            <Link href={`/product/${product?.slug}`}>{product?.name}</Link>
+                        </h3>
                         <p className="text-sm mt-1 text-text-soft"> مبدأ: {product?.details.origin}</p>
 
                         <div className="grid grid-cols-3 gap-2 mt-4 text-center">

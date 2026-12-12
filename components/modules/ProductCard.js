@@ -1,8 +1,7 @@
-
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star, ArrowLeft } from "lucide-react";
+import { Star, ArrowLeft, Heart } from "lucide-react";
 import { toToman } from "@/lib/utils";
 
 function ProductCard({ product }) {
@@ -31,7 +30,7 @@ function ProductCard({ product }) {
                 : product?.category;
 
     return (
-        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lg">
+        <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lg">
             {/* تصویر محصول */}
             <Link
                 href={`/product/${product.slug}`}
@@ -61,6 +60,14 @@ function ProductCard({ product }) {
                     </span>
                 ) : null}
             </Link>
+
+            <button
+                type="button"
+                aria-label="افزودن به علاقه‌مندی‌ها"
+                className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-surface/90 text-text shadow-sm backdrop-blur transition-all hover:scale-110 hover:text-rust"
+            >
+                <Heart size={17} />
+            </button>
 
             {/* اطلاعات محصول */}
             <div className="flex flex-1 flex-col p-3.5 md:p-4">
