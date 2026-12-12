@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 
 import { MAX_PRICE } from "@/lib/constants";
@@ -13,10 +14,14 @@ import ShopPageProductList from "@/components/templates/shop/ShopPageProductList
 import ShopMobileFilters from "@/components/templates/shop/ShopMobileFilters";
 
 async function fetchProducts({ pageParam, queryKey }) {
-    const [, filters] = queryKey;
+    const [, filters, search] = queryKey;
     const params = new URLSearchParams();
 
     params.set("page", String(pageParam));
+
+    if (search.length >= 3) {
+        params.set("search", search);
+    }
 
     if (filters.categories.length) {
         params.set("categories", filters.categories.join(","));
@@ -52,6 +57,11 @@ async function fetchProducts({ pageParam, queryKey }) {
 }
 
 function ShopMainContent() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
+    const search = searchParams.get("search")?.trim() || "";
+
     // فیلترها
     const [cats, setCats] = useState(new Set());
     const [roasts, setRoasts] = useState(new Set());
@@ -85,6 +95,10 @@ function ShopMainContent() {
         setMinRating(0);
     }
 
+    function clearSearch() {
+        router.replace("/shop", { scroll: false });
+    }
+
     const filters = {
         categories: Array.from(cats).sort(),
         roasts: Array.from(roasts).sort(),
@@ -104,7 +118,7 @@ function ShopMainContent() {
         hasNextPage,
         isFetchingNextPage,
     } = useInfiniteQuery({
-        queryKey: ["products", filters],
+        queryKey: ["products", filters, search],
         queryFn: fetchProducts,
         initialPageParam: 1,
         getNextPageParam: (lastPage) =>
@@ -221,6 +235,25 @@ function ShopMainContent() {
                         onViewChange={setView}
                         onOpenFilters={() => setDrawerOpen(true)}
                     />
+
+                    {search.length >= 3 && (
+                        <div className="flex items-center justify-between gap-3 mb-5 rounded-xl border border-border bg-surface px-4 py-3">
+                            <p className="text-sm text-text-soft">
+                                نتایج جست‌وجو برای:
+                                <span className="font-bold text-text mr-1">
+                                    {search}
+                                </span>
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={clearSearch}
+                                className="flex items-center gap-1 text-xs font-bold text-text-soft hover:text-text"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    )}
 
                     {activeChips.length > 0 && (
                         <div className="flex flex-wrap gap-2 mb-5">

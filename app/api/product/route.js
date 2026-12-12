@@ -1,3 +1,4 @@
+
 import { connectToDB } from "@/lib/mongodb";
 import Product from "@/models/product";
 import { PAGE_SIZE } from "@/lib/constants";
@@ -19,6 +20,18 @@ function parseArray(value) {
         .filter(Boolean);
 }
 
+function normalizeQuery(value) {
+    return value
+        .trim()
+        .replace(/ي/g, "ی")
+        .replace(/ك/g, "ک")
+        .replace(/\s+/g, " ");
+}
+
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(request) {
     try {
         await connectToDB();
@@ -29,6 +42,10 @@ export async function GET(request) {
             1,
             Number.parseInt(searchParams.get("page") || "1", 10) || 1
         );
+
+        const search = normalizeQuery(
+            searchParams.get("search") || ""
+        ).slice(0, 100);
 
         const categories = parseArray(searchParams.get("categories"));
         const roasts = parseArray(searchParams.get("roasts"));
@@ -45,6 +62,22 @@ export async function GET(request) {
             "variants.0": { $exists: true },
             "variants.stock": { $gt: 0 },
         };
+
+        if (search.length >= 3) {
+            const searchRegex = new RegExp(
+                escapeRegex(search),
+                "i"
+            );
+
+            filter.$or = [
+                { name: searchRegex },
+                { shortDescription: searchRegex },
+                { description: searchRegex },
+                { category: searchRegex },
+                { "details.origin": searchRegex },
+                { "details.tastingNotes": searchRegex },
+            ];
+        }
 
         if (categories.length) {
             filter.category = { $in: categories };
