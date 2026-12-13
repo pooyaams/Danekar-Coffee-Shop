@@ -1,5 +1,5 @@
 import React from 'react';
-import ArticleCard from "@/components/modules/ArticleCard";
+import ArticleCard from "@/components/templates/articles/ArticleCard";
 import {connectToDB} from "@/lib/mongodb";
 import Article from "@/models/article";
 
@@ -24,7 +24,7 @@ async function LastArticles() {
 
             <div className="grid md:grid-cols-3 gap-6">
                 {lastArticles.map((article) => (
-                    <ArticleCard {...article} key={article._id} />
+                    <ArticleCard article={JSON.parse(JSON.stringify(article))} key={article._id} />
                 ))}
             </div>
         </section>

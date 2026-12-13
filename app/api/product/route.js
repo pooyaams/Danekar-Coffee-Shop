@@ -1,7 +1,7 @@
-
 import { connectToDB } from "@/lib/mongodb";
 import Product from "@/models/product";
 import { PAGE_SIZE } from "@/lib/constants";
+import {escapeRegex, normalizeQuery} from "@/lib/utils";
 
 const SORT_OPTIONS = {
     newest: { createdAt: -1, _id: -1 },
@@ -18,18 +18,6 @@ function parseArray(value) {
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean);
-}
-
-function normalizeQuery(value) {
-    return value
-        .trim()
-        .replace(/ي/g, "ی")
-        .replace(/ك/g, "ک")
-        .replace(/\s+/g, " ");
-}
-
-function escapeRegex(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export async function GET(request) {

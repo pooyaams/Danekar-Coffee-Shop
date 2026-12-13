@@ -18,7 +18,7 @@ export default function Breadcrumb({ items = [] }) {
 
                     return (
                         <li
-                            key={item.href ?? item.label}
+                            key={item.href + item.label}
                             className="flex items-center gap-1.5"
                         >
                             <span aria-hidden="true">/</span>

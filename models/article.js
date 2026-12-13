@@ -21,6 +21,7 @@ const articleSchema = new mongoose.Schema(
         },
 
         readingTime: { type: Number, min: 1 },
+        isFeatured: { type: Boolean, default: false },
         isPublished: { type: Boolean, default: false },
         publishedAt: { type: Date },
     },
@@ -36,4 +37,5 @@ articleSchema.pre("validate", function (next) {
     next();
 });
 
-export default mongoose.models.Article || mongoose.model("Article", articleSchema);
+export default mongoose.models.Article ||
+mongoose.model("Article", articleSchema);
