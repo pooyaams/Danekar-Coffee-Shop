@@ -11,7 +11,6 @@ export const runtime = "nodejs";
 export async function POST(req) {
     try {
         if (
-            process.env.NODE_ENV === "production" ||
             process.env.MOCK_PAYMENTS_ENABLED !== "true"
         ) {
             return Response.json(
