@@ -1,16 +1,6 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Sun, Moon, ShoppingCart, Leaf, Truck, Award, Users } from "lucide-react";
-import ShopHeader from "@/components/modules/MainHeader";
-
-const STATS = [
-    { num: "۲۰۱۸", label: "سال تأسیس" },
-    { num: "+۱۲۰۰", label: "مشتری راضی" },
-    { num: "۲۴", label: "مبدأ دان قهوه" },
-    { num: "۴.۸", label: "میانگین امتیاز" },
-];
+import { Leaf, Truck, Award, Users } from "lucide-react";
+import {getHeroData} from "@/lib/getHeroData";
 
 const VALUES = [
     { icon: Leaf, title: "شفافیت در مبدأ", desc: "هر بسته‌ی قهوه با مشخصات کامل مزرعه، ارتفاع کشت و روش فرآوری عرضه می‌شود." },
@@ -25,8 +15,11 @@ const TEAM = [
     { name: "امیر رضایی", role: "مسئول تدارکات و مبدأیابی", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop" },
 ];
 
-// ================= صفحه درباره ما =================
-export default function AboutPage() {
+export default async function AboutPage() {
+
+    const data = await getHeroData();
+
+    const {stats} = data;
 
     return (
         <div className="bg-bg text-text min-h-screen transition-colors duration-300">
@@ -42,14 +35,14 @@ export default function AboutPage() {
                     با احترام به هر مرحله
                 </h1>
                 <p className="text-sm md:text-base text-text-soft mt-6 max-w-2xl mx-auto leading-8">
-                    دانه‌کار از سال ۱۳۹۷ با یک هدف ساده شروع شد: دسترسی به قهوه‌ی تخصصی و تازه‌رست، بدون واسطه‌های غیرضروری.
-                    امروز با بیش از ۲۴ مبدأ فعال، هر فنجانی که می‌نوشید داستانی از یک مزرعه‌ی واقعی همراه دارد.
+                    دانه‌کار از سال {Number(1405).toLocaleString("fa-IR", {useGrouping: false})} با یک هدف ساده شروع شد: دسترسی به قهوه‌ی تخصصی و تازه‌رست، بدون واسطه‌های غیرضروری.
+                    امروز با بیش از {stats[2].value} مبدأ فعال، هر فنجانی که می‌نوشید داستانی از یک مزرعه‌ی واقعی همراه دارد.
                 </p>
             </section>
 
             {/* ================= تصویر ================= */}
             <div className="max-w-5xl mx-auto px-5 md:px-8">
-                <img
+                <Image
                     src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?q=80&w=1200&auto=format&fit=crop"
                     alt="کارگاه برشته‌کاری دانه‌کار"
                     width={1200}
@@ -60,9 +53,13 @@ export default function AboutPage() {
 
             {/* ================= آمار ================= */}
             <section className="max-w-5xl mx-auto px-5 md:px-8 py-14 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                {STATS.map((stat) => (
+                <div>
+                    <div className="text-2xl md:text-3xl font-extrabold text-gold">{Number(1405).toLocaleString("fa-IR", {useGrouping: false})}</div>
+                    <div className="text-xs md:text-sm text-text-soft mt-1">سال تأسیس</div>
+                </div>
+                {stats.map((stat) => (
                     <div key={stat.label}>
-                        <div className="text-2xl md:text-3xl font-extrabold text-gold">{stat.num}</div>
+                        <div className="text-2xl md:text-3xl font-extrabold text-gold">{stat.value}</div>
                         <div className="text-xs md:text-sm text-text-soft mt-1">{stat.label}</div>
                     </div>
                 ))}
@@ -78,7 +75,7 @@ export default function AboutPage() {
                         با کشاورزان پر کنیم.
                     </p>
                     <p>
-                        امروز تیم کوچک ما در تهران، هر هفته دان‌های تازه را از مبداهای مختلف دریافت، ارزیابی و برشته می‌کند. هدف ما
+                        امروز تیم کوچک ما در مازندران، هر هفته دان‌های تازه را از مبداهای مختلف دریافت، ارزیابی و برشته می‌کند. هدف ما
                         هیچ‌وقت بزرگ‌ترین بودن نبوده؛ هدف ما این است که هر بسته‌ای که دست شما می‌رسد، بهترین نسخه‌ی ممکن از آن دانه باشد.
                     </p>
                 </div>
@@ -106,7 +103,7 @@ export default function AboutPage() {
                 <div className="grid sm:grid-cols-3 gap-6">
                     {TEAM.map((member) => (
                         <div key={member.name} className="rounded-2xl overflow-hidden bg-surface border border-border">
-                            <img src={member.img} alt={member.name} width={400} height={400} className="w-full h-48 object-cover" />
+                            <Image src={member.img} alt={member.name} width={400} height={400} className="w-full h-48 object-cover" />
                             <div className="p-4">
                                 <div className="font-bold text-sm text-text">{member.name}</div>
                                 <div className="text-xs text-text-soft mt-1">{member.role}</div>
