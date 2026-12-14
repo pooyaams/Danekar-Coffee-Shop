@@ -9,6 +9,7 @@ import AppSkeleton from "@/components/ui/AppSkeleton";
 import useDebounce from "@/hooks/useDebounce";
 import { useCart } from "@/context/CartContext";
 import { GRIND_OPTIONS } from "@/lib/constants";
+import ProductWishBtn from "@/components/modules/ProductWishBtn";
 
 function ProductDetail({product}) {
     const [activeImage, setActiveImage] = useState(0);
@@ -20,7 +21,6 @@ function ProductDetail({product}) {
     });
     const [quantity, setQuantity] = useState(1);
     const [cartQuantity, setCartQuantity] = useState(0);
-    const [wished, setWished] = useState(product.isWished);
     const [inCart, setInCart] = useState(false);
     const [isCheckingCart, setIsCheckingCart] = useState(false);
 
@@ -341,13 +341,8 @@ function ProductDetail({product}) {
                         )
                     }
 
-                    <button
-                        onClick={() => setWished((w) => !w)}
-                        aria-label="افزودن به علاقه‌مندی‌ها"
-                        className="w-12 h-12 rounded-full border border-border flex items-center justify-center"
-                    >
-                        <Heart size={19} className={wished ? "fill-rust text-rust" : "text-text"}/>
-                    </button>
+                    <ProductWishBtn isWished={product?.isWished} id={product?._id.toString()} size={"big"}/>
+
                 </div>
 
                 <div className="flex items-center gap-6 mt-7 pt-6 border-t border-border text-xs text-text-soft">

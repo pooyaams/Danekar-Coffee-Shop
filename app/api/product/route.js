@@ -2,6 +2,7 @@ import { connectToDB } from "@/lib/mongodb";
 import Product from "@/models/product";
 import { PAGE_SIZE } from "@/lib/constants";
 import {escapeRegex, normalizeQuery} from "@/lib/utils";
+import { getProductsWithUserStats } from "@/lib/products";
 
 const SORT_OPTIONS = {
     newest: { createdAt: -1, _id: -1 },
@@ -102,8 +103,10 @@ export async function GET(request) {
             Product.countDocuments(filter),
         ]);
 
+        const productsWithStats = await getProductsWithUserStats(products);
+
         return Response.json({
-            products,
+            products: productsWithStats,
             pagination: {
                 page,
                 pageSize: PAGE_SIZE,

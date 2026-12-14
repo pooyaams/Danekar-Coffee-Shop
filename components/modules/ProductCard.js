@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star, ArrowLeft, Heart } from "lucide-react";
 import { toToman } from "@/lib/utils";
+import ProductWishBtn from "@/components/modules/ProductWishBtn";
 
 function ProductCard({ product }) {
     const variant = product?.variants?.[0];
@@ -34,7 +35,7 @@ function ProductCard({ product }) {
             {/* تصویر محصول */}
             <Link
                 href={`/product/${product.slug}`}
-                className="relative block aspect-[4/3] overflow-hidden bg-bg-soft"
+                className="relative block aspect-4/3 overflow-hidden bg-bg-soft"
             >
                 {product?.images?.[0] ? (
                     <Image
@@ -61,13 +62,7 @@ function ProductCard({ product }) {
                 ) : null}
             </Link>
 
-            <button
-                type="button"
-                aria-label="افزودن به علاقه‌مندی‌ها"
-                className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-surface/90 text-text shadow-sm backdrop-blur transition-all hover:scale-110 hover:text-rust"
-            >
-                <Heart size={17} />
-            </button>
+            <ProductWishBtn isWished={product?.isWished} id={product._id.toString()} />
 
             {/* اطلاعات محصول */}
             <div className="flex flex-1 flex-col p-3.5 md:p-4">

@@ -12,7 +12,7 @@ import ShopPageFilters from "@/components/templates/shop/ShopPageFilters";
 import ShopPageToolbar from "@/components/templates/shop/ShopPageToolbar";
 import ShopPageProductList from "@/components/templates/shop/ShopPageProductList";
 import ShopMobileFilters from "@/components/templates/shop/ShopMobileFilters";
-import { fetchProducts } from "@/lib/products";
+import { fetchProducts } from "@/lib/fetchProducts";
 
 function ShopMainContent() {
     const router = useRouter();
@@ -85,8 +85,7 @@ function ShopMainContent() {
                 : undefined,
     });
 
-    const items =
-        data?.pages.flatMap((page) => page.products) || [];
+    const items = data?.pages.flatMap((page) => page.products) || [];
 
     const productCount =
         data?.pages[0]?.pagination.total || 0;
