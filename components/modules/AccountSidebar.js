@@ -12,10 +12,11 @@ import {
     User,
     LogOut
 } from "lucide-react";
+import AppSkeleton from "@/components/ui/AppSkeleton";
 
 function AccountSidebar() {
     const pathname = usePathname();
-    const {user, logout} = useAuth();
+    const {user, logout, isLoading: isLoadingUser} = useAuth();
 
     function navClass(href, exact = false) {
         const active = exact ? pathname === href : pathname.startsWith(href);
@@ -33,15 +34,30 @@ function AccountSidebar() {
         .join(".") || "";
 
     return (
-        <aside className="min-w-0 md:sticky md:top-24 md:self-start space-y-4">
+        <aside className="min-w-0 md:sticky md:top-24! space-y-4">
             <div className="flex items-center gap-3 rounded-2xl p-4 bg-surface border border-border">
                 <div
                     className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold shrink-0 bg-gold-soft-light text-on-gold-soft">
-                    {initials}
+                    {isLoadingUser ? <AppSkeleton circle={true} width={48} height={48}/> : initials}
                 </div>
+
                 <div className="min-w-0">
-                    <div className="font-bold text-sm truncate text-text">{user?.fullName}</div>
-                    <div className="text-xs truncate text-text-soft">{user?.phone || user?.email || "-"}</div>
+                    {
+                        isLoadingUser ? (
+                            <>
+                                <div className="font-bold text-sm truncate text-text"><AppSkeleton width={100}
+                                                                                                   height={20}/></div>
+                                <div className="text-xs truncate text-text-soft"><AppSkeleton width={100} height={20}/>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="font-bold text-sm truncate text-text">{user?.fullName}</div>
+                                <div
+                                    className="text-xs truncate text-text-soft">{user?.phone || user?.email || "-"}</div>
+                            </>
+                        )
+                    }
                 </div>
             </div>
 

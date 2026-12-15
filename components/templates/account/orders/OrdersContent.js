@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,9 +9,11 @@ import {ORDER_STATUS, ORDERS_FILTERS} from "@/lib/constants";
 import { fetchUserOrders } from "@/lib/fetchUsersOrders";
 import { toToman } from "@/lib/utils";
 import {toast} from "sonner";
+import {useRouter} from "next/navigation";
 
 function OrdersContent() {
     const [filter, setFilter] = useState("all");
+    const router = useRouter();
 
     const {
         data,
@@ -33,21 +34,23 @@ function OrdersContent() {
 
     const orders = data?.pages.flatMap((page) => page.orders) || [];
 
-    function handlePayment(order) {
+    async function handlePayment(order) {
         const paymentDeadline =
             new Date(order.createdAt).getTime() + 10 * 60 * 1000;
 
         if (Date.now() >= paymentDeadline) {
             toast.error("مهلت پرداخت این سفارش به پایان رسیده است.");
+            await refetch();
             return;
         }
 
         if (!order.canPay || !order.paymentUrl) {
             toast.error("امکان پرداخت این سفارش وجود ندارد.");
+            await refetch();
             return;
         }
 
-        window.location.href = order.paymentUrl;
+        router.push(order.paymentUrl);
     }
 
     return (
