@@ -91,13 +91,13 @@ export async function GET(req) {
         const skip = (page - 1) * limit;
 
         const [reviews, totalReviews] = await Promise.all([
-            Review.find({product: productId, isApproved: true})
+            Review.find({product: productId, status: "approved"})
                 .populate("user", "fullName")
                 .sort({createdAt: -1, })
                 .skip(skip)
                 .limit(limit)
                 .lean(),
-            Review.countDocuments({product: productId, isApproved: true})
+            Review.countDocuments({product: productId, status: "approved"})
         ])
 
         return Response.json({

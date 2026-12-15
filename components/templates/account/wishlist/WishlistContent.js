@@ -70,9 +70,28 @@ function WishlistContent() {
 
     if (isError) {
         return (
-            <p className="text-sm text-rust">
-                {error.message}
-            </p>
+            <div className="flex flex-col items-center text-center rounded-2xl border border-border bg-surface px-6 py-12">
+                <div className="w-12 h-12 rounded-full flex items-center justify-center mb-4 bg-rust/10">
+                    <HeartCrack size={22} className="text-rust" />
+                </div>
+
+                <h2 className="text-sm font-bold text-text">
+                    دریافت لیست علاقه‌مندی‌ها ناموفق بود
+                </h2>
+
+                <p className="text-xs text-text-soft mt-2 leading-6 max-w-xs">
+                    در حال حاضر امکان نمایش محصولات ذخیره‌شده وجود ندارد.
+                    لطفاً دوباره تلاش کنید.
+                </p>
+
+                <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="mt-5 px-5 py-2.5 rounded-xl text-xs font-bold bg-gold text-on-gold hover:opacity-80 transition-opacity"
+                >
+                    تلاش مجدد
+                </button>
+            </div>
         );
     }
 

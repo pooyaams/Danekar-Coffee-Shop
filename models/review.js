@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const reviewSchema = new mongoose.Schema(
@@ -34,9 +33,10 @@ const reviewSchema = new mongoose.Schema(
             maxlength: 2000,
         },
 
-        isApproved: {
-            type: Boolean,
-            default: false,
+        status: {
+            type: String,
+            enum: ["approved", "pending", "rejected"],
+            default: "pending",
         },
     },
     {
@@ -44,8 +44,8 @@ const reviewSchema = new mongoose.Schema(
     }
 );
 
-reviewSchema.index({ product: 1, isApproved: 1, createdAt: -1 });
-reviewSchema.index({ user: 1, createdAt: -1 });
+reviewSchema.index({product: 1, isApproved: 1, createdAt: -1});
+reviewSchema.index({user: 1, createdAt: -1});
 
 const Review =
     mongoose.models.Review ||
