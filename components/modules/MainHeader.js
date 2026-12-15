@@ -90,7 +90,7 @@ export default function ShopHeader({wishCount = 0}) {
                             <Search size={19} />
                         </button>
 
-                        <Link href={"/"} aria-label="علاقه‌مندی‌ها"
+                        <Link href={"/account/wishlist"} aria-label="علاقه‌مندی‌ها"
                               className="relative hidden sm:flex p-2 rounded-full hover:opacity-70 text-text">
                             <Heart size={19}/>
                             {wishCount > 0 && (

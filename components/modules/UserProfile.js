@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {User, ChevronDown, Heart, Mail } from "lucide-react";
+import {User, ChevronDown, Mail, MessageSquare} from "lucide-react";
 import AppSkeleton from "@/components/ui/AppSkeleton";
 import Link from "next/link";
 
@@ -29,7 +29,7 @@ function UserProfile({user, isLoading, logout}) {
                 <div
                     className="absolute left-0 mt-2 w-52 rounded-2xl shadow-xl overflow-hidden text-sm bg-surface border border-border">
                     <Link
-                        href="/app/(account)/account/orders/orders"
+                        href="/account/orders"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
@@ -37,15 +37,15 @@ function UserProfile({user, isLoading, logout}) {
                         سفارش‌های من
                     </Link>
                     <Link
-                        href="/app/(account)/account/wishlist/wishlist"
+                        href="/account/reviews"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
-                        <Heart size={15} className="text-text-soft"/>
-                        علاقه‌مندی‌ها
+                        <MessageSquare size={15} className="text-text-soft"/>
+                        نظرات من
                     </Link>
                     <Link
-                        href="/app/(account)/account/tickets/tickets"
+                        href="/account/tickets"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
@@ -53,7 +53,7 @@ function UserProfile({user, isLoading, logout}) {
                         تیکت‌های پشتیبانی
                     </Link>
                     <Link
-                        href="/app/(account)/account/profile/profile"
+                        href="/account/profile"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >

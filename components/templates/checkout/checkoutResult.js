@@ -127,7 +127,7 @@ export default function CheckoutResult({status = "failed", trackingCode, amount,
                     )}
 
                     <Link
-                        href="/"
+                        href={"/shop"}
                         className={
                             isSuccess
                                 ? "py-3 rounded-full text-sm font-bold bg-gold text-on-gold"
@@ -138,7 +138,7 @@ export default function CheckoutResult({status = "failed", trackingCode, amount,
                     </Link>
 
                     <Link
-                        href="/app/(account)/account/orders/orders"
+                        href="/account/orders"
                         className="py-3 rounded-full text-sm font-bold border border-border text-text"
                     >
                         سفارش‌های من
