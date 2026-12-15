@@ -1,10 +1,9 @@
-
 "use client";
 
-import { useState } from "react";
-import { CreditCard, ShieldCheck, AlertTriangle } from "lucide-react";
+import {useState} from "react";
+import {CreditCard, ShieldCheck, AlertTriangle} from "lucide-react";
 
-import { toToman } from "@/lib/utils";
+import {toToman} from "@/lib/utils";
 
 export default function MockPaymentForm({
                                             attemptId,
@@ -15,6 +14,7 @@ export default function MockPaymentForm({
                                             isRetry,
                                             orderStatus,
                                             paymentStatus,
+                                            isExpired
                                         }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -31,7 +31,7 @@ export default function MockPaymentForm({
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ attemptId }),
+                body: JSON.stringify({attemptId}),
             });
 
             const result = await response.json();
@@ -57,7 +57,7 @@ export default function MockPaymentForm({
     return (
         <div className="w-full max-w-md rounded-3xl p-7 md:p-9 bg-surface border border-border">
             <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gold text-on-gold mx-auto mb-5">
-                <CreditCard size={30} />
+                <CreditCard size={30}/>
             </div>
 
             <h1 className="text-xl md:text-2xl font-extrabold text-text text-center">
@@ -101,13 +101,15 @@ export default function MockPaymentForm({
                     />
 
                     <p className="text-xs text-text-soft leading-6">
-                        {paymentStatus === "paid" &&
-                        orderStatus === "review_required"
-                            ? "پرداخت این سفارش قبلاً انجام شده و سفارش برای بررسی به پشتیبانی ارجاع شده است."
+                        {isExpired
+                            ? "مهلت ۱۰ دقیقه‌ای پرداخت این سفارش به پایان رسیده است. برای خرید مجدد باید سفارش جدیدی ثبت کنید."
                             : paymentStatus === "paid" &&
-                            orderStatus !== "pending"
-                                ? "پرداخت این سفارش قبلاً انجام شده است."
-                                : "این سفارش در حال حاضر امکان پرداخت ندارد."}
+                            orderStatus === "review_required"
+                                ? "پرداخت این سفارش قبلاً انجام شده و سفارش برای بررسی به پشتیبانی ارجاع شده است."
+                                : paymentStatus === "paid" &&
+                                orderStatus !== "pending"
+                                    ? "پرداخت این سفارش قبلاً انجام شده است."
+                                    : "این سفارش در حال حاضر امکان پرداخت ندارد."}
                     </p>
                 </div>
             )}
@@ -124,7 +126,7 @@ export default function MockPaymentForm({
                 disabled={!canSubmit || loading}
                 className="w-full flex items-center justify-center gap-2 mt-6 py-3 rounded-full text-sm font-bold bg-gold text-on-gold disabled:opacity-50 disabled:cursor-not-allowed"
             >
-                <ShieldCheck size={18} />
+                <ShieldCheck size={18}/>
 
                 {loading
                     ? "در حال بررسی..."
