@@ -138,7 +138,7 @@ export default function CheckoutResult({status = "failed", trackingCode, amount,
                     </Link>
 
                     <Link
-                        href="/account/orders"
+                        href="/app/(account)/account/orders/orders"
                         className="py-3 rounded-full text-sm font-bold border border-border text-text"
                     >
                         سفارش‌های من

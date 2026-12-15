@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import ProductCard from "@/components/modules/ProductCard";
 import {getLastProducts, getProductsWithUserStats} from "@/lib/products";
+import Link from "next/link";
 
 async function Products() {
 
@@ -18,10 +19,10 @@ async function Products() {
                     <span className="text-xs font-bold uppercase tracking-wider text-gold">فروشگاه</span>
                     <h2 className="text-2xl md:text-3xl font-extrabold mt-1 text-text">محصولات پیشنهادی</h2>
                 </div>
-                <a href="#" className="text-sm font-semibold flex items-center gap-1 text-text-soft">
+                <Link href={"/shop"} className="text-sm font-semibold flex items-center gap-1 text-text-soft">
                     مشاهده همه
                     <ArrowLeft size={14}/>
-                </a>
+                </Link>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">

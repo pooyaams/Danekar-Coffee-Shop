@@ -29,7 +29,7 @@ function UserProfile({user, isLoading, logout}) {
                 <div
                     className="absolute left-0 mt-2 w-52 rounded-2xl shadow-xl overflow-hidden text-sm bg-surface border border-border">
                     <Link
-                        href="/account/orders"
+                        href="/app/(account)/account/orders/orders"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
@@ -37,7 +37,7 @@ function UserProfile({user, isLoading, logout}) {
                         سفارش‌های من
                     </Link>
                     <Link
-                        href="/account/wishlist"
+                        href="/app/(account)/account/wishlist/wishlist"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
@@ -45,7 +45,7 @@ function UserProfile({user, isLoading, logout}) {
                         علاقه‌مندی‌ها
                     </Link>
                     <Link
-                        href="/account/tickets"
+                        href="/app/(account)/account/tickets/tickets"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
@@ -53,7 +53,7 @@ function UserProfile({user, isLoading, logout}) {
                         تیکت‌های پشتیبانی
                     </Link>
                     <Link
-                        href="/account/profile"
+                        href="/app/(account)/account/profile/profile"
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 hover:opacity-70 text-text"
                     >
