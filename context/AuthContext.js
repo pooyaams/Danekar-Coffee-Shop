@@ -1,13 +1,15 @@
 "use client"
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
 import {toast} from "sonner";
-import {useCart} from "@/context/CartContext";
+import {useRouter} from "next/navigation";
 
 export const AuthContext = createContext(null);
 
 function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+
+    const router = useRouter();
 
     const fetchUser = useCallback(async () => {
         try {
@@ -47,7 +49,7 @@ function AuthProvider({children}) {
         if (res.ok) {
             toast.success("با موفقیت از حساب خود خارج شدید.")
             setUser(null);
-            return true;
+            return router.push("/");
         }else {
             toast.error("خطا رد خروج از حساب کاربری");
             return false;

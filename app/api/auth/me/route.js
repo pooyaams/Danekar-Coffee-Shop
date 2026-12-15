@@ -22,7 +22,7 @@ export async function GET(req) {
 
         await connectToDB();
 
-        const user = await User.findOne({_id: payload.userId}).lean();
+        const user = await User.findOne({_id: payload.userId}).select("+password").lean();
 
         if (!user) {
             return Response.json({message: "کاربر یافت نشد."}, {status: 401});
@@ -37,6 +37,7 @@ export async function GET(req) {
                 role: user.role,
                 isPhoneVerified: user.isPhoneVerified,
                 isEmailVerified: user.isEmailVerified,
+                hasPassword: Boolean(user.password)
             },
         })
 
