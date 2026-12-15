@@ -14,8 +14,8 @@ export default function AppSkeleton({width, height, count = 1, circle = false, c
             count={count}
             circle={circle}
             className={className}
-            baseColor={theme === "dark" ? "#334155" : "#e2e8f0"}
-            highlightColor={theme === "dark" ? "#475569" : "#f8fafc"}
+            baseColor={theme === "dark" ? "#252525" : "#EAE7E1"}
+            highlightColor={theme === "dark" ? "#383838" : "#F7F5F0"}
         />
     );
 }

@@ -69,6 +69,10 @@ function ProductWishBtn({isWished, id, size = "small"}) {
             queryKey: ["products"],
         });
 
+        await queryClient.invalidateQueries({
+            queryKey: ["wishlist"],
+        });
+
         setIsLoading(false);
     }
 
