@@ -24,7 +24,7 @@ import {
     validateCartItems,
 } from "@/lib/cartValidation";
 
-import { SHIPPING_FEE } from "@/lib/constants";
+import { SHIPPING_FEE, PAYMENT_WINDOW_MS, ORDER_PAGE_SIZE } from "@/lib/constants";
 
 export async function POST(req) {
     let session;
@@ -601,6 +601,329 @@ export async function POST(req) {
                 status: 201,
             }
         );
+
+    } catch (error) {
+        return apiErrorResponse(error);
+
+    } finally {
+        if (session) {
+            await session.endSession();
+        }
+    }
+}
+
+export async function GET(req) {
+    let session;
+
+    try {
+        const user = await getCurrentUser();
+        const userId = user?.userId;
+
+        if (!userId) {
+            throw new ApiError(
+                "برای مشاهده سفارش‌ها ابتدا وارد حساب کاربری شوید.",
+                {
+                    status: 401,
+                    code: "UNAUTHORIZED",
+                }
+            );
+        }
+
+        await connectToDB();
+
+        const { searchParams } = new URL(req.url);
+
+        const status = searchParams.get("status") || "all";
+        const cursor = searchParams.get("cursor");
+
+        const allowedStatuses = [
+            "pending",
+            "processing",
+            "review_required",
+            "shipped",
+            "delivered",
+            "cancelled",
+        ];
+
+        if (
+            status !== "all" &&
+            !allowedStatuses.includes(status)
+        ) {
+            throw new ApiError(
+                "فیلتر وضعیت سفارش معتبر نیست.",
+                {
+                    status: 400,
+                    code: "INVALID_ORDER_STATUS",
+                }
+            );
+        }
+
+        // اعتبارسنجی نشانگر صفحه‌بندی
+        let cursorData = null;
+
+        if (cursor) {
+            try {
+                const decoded = JSON.parse(
+                    Buffer.from(cursor, "base64url").toString("utf8")
+                );
+
+                const cursorDate = new Date(decoded.createdAt);
+
+                if (
+                    !Number.isFinite(cursorDate.getTime()) ||
+                    !mongoose.Types.ObjectId.isValid(decoded.id)
+                ) {
+                    throw new Error("Invalid cursor");
+                }
+
+                cursorData = {
+                    createdAt: cursorDate,
+                    _id: new mongoose.Types.ObjectId(decoded.id),
+                };
+            } catch {
+                throw new ApiError(
+                    "نشانگر صفحه‌بندی معتبر نیست.",
+                    {
+                        status: 400,
+                        code: "INVALID_CURSOR",
+                    }
+                );
+            }
+        }
+
+        // لغو سفارش‌های پرداخت‌نشده منقضی‌شده
+        session = await mongoose.startSession();
+
+        await session.withTransaction(async () => {
+            const paymentDeadline = new Date(
+                Date.now() - PAYMENT_WINDOW_MS
+            );
+
+            const expiredOrders = await Order.find({
+                user: userId,
+                status: "pending",
+                paymentStatus: "unpaid",
+                createdAt: {
+                    $lte: paymentDeadline,
+                },
+            })
+                .select("_id")
+                .session(session)
+                .lean();
+
+            const expiredOrderIds = expiredOrders.map(
+                (order) => order._id
+            );
+
+            if (expiredOrderIds.length === 0) {
+                return;
+            }
+
+            await Order.updateMany(
+                {
+                    _id: {
+                        $in: expiredOrderIds,
+                    },
+                    user: userId,
+                    status: "pending",
+                    paymentStatus: "unpaid",
+                },
+                {
+                    $set: {
+                        status: "cancelled",
+                    },
+                },
+                {
+                    session,
+                }
+            );
+
+            await PaymentAttempt.updateMany(
+                {
+                    order: {
+                        $in: expiredOrderIds,
+                    },
+                    user: userId,
+                    provider: "mock",
+                    status: "pending",
+                },
+                {
+                    $set: {
+                        status: "failed",
+                        failureReason:
+                            "مهلت ۱۰ دقیقه‌ای پرداخت به پایان رسیده است.",
+                    },
+                },
+                {
+                    session,
+                }
+            );
+        });
+
+        await session.endSession();
+        session = null;
+
+        // ساخت فیلتر سفارش‌ها
+        const query = {
+            user: userId,
+        };
+
+        if (status !== "all") {
+            query.status = status;
+        }
+
+        // دریافت سفارش‌های بعد از آخرین سفارش صفحه قبلی
+        if (cursorData) {
+            query.$or = [
+                {
+                    createdAt: {
+                        $lt: cursorData.createdAt,
+                    },
+                },
+                {
+                    createdAt: cursorData.createdAt,
+                    _id: {
+                        $lt: cursorData._id,
+                    },
+                },
+            ];
+        }
+
+        // دریافت یک سفارش اضافه برای تشخیص وجود صفحه بعد
+        const fetchedOrders = await Order.find(query)
+            .sort({
+                createdAt: -1,
+                _id: -1,
+            })
+            .limit(ORDER_PAGE_SIZE + 1)
+            .select(
+                "trackingCode createdAt status paymentStatus items totalPrice"
+            )
+            .lean();
+
+        const hasMore =
+            fetchedOrders.length > ORDER_PAGE_SIZE;
+
+        const orders = fetchedOrders.slice(
+            0,
+            ORDER_PAGE_SIZE
+        );
+
+        // دریافت تلاش‌های پرداخت سفارش‌های همین صفحه
+        const unpaidOrderIds = orders
+            .filter(
+                (order) =>
+                    order.status === "pending" &&
+                    order.paymentStatus === "unpaid"
+            )
+            .map((order) => order._id);
+
+        const paymentAttempts = unpaidOrderIds.length
+            ? await PaymentAttempt.find({
+                order: {
+                    $in: unpaidOrderIds,
+                },
+                user: userId,
+                provider: "mock",
+                status: "pending",
+            })
+                .select("_id order createdAt")
+                .sort({
+                    createdAt: -1,
+                })
+                .lean()
+            : [];
+
+        // انتخاب جدیدترین تلاش پرداخت هر سفارش
+        const latestAttemptByOrder = new Map();
+
+        for (const attempt of paymentAttempts) {
+            const orderId = attempt.order.toString();
+
+            if (!latestAttemptByOrder.has(orderId)) {
+                latestAttemptByOrder.set(orderId, attempt);
+            }
+        }
+
+        const now = Date.now();
+
+        const formattedOrders = orders.map((order) => {
+            const orderId = order._id.toString();
+
+            const attempt = latestAttemptByOrder.get(orderId);
+
+            const isAwaitingPayment =
+                order.status === "pending" &&
+                order.paymentStatus === "unpaid";
+
+            const isWithinPaymentWindow =
+                now <
+                new Date(order.createdAt).getTime() +
+                PAYMENT_WINDOW_MS;
+
+            const canPay =
+                isAwaitingPayment &&
+                isWithinPaymentWindow &&
+                Boolean(attempt);
+
+            return {
+                id: orderId,
+                code: order.trackingCode,
+
+                date: new Date(order.createdAt).toLocaleDateString(
+                    "fa-IR",
+                    {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                        timeZone: "Asia/Tehran",
+                    }
+                ),
+
+                createdAt: order.createdAt,
+                status: order.status,
+                paymentStatus: order.paymentStatus,
+
+                canPay,
+
+                paymentUrl: canPay
+                    ? `/mock-payment/${attempt._id}`
+                    : null,
+
+                items: order.items.map((item) => ({
+                    name: item.productName,
+                    img: item.productImage,
+                    variant: item.variantLabel,
+                    qty: item.quantity,
+                    price: item.unitPrice,
+                })),
+
+                total: order.totalPrice,
+            };
+        });
+
+        // ساخت نشانگر صفحه بعد
+        let nextCursor = null;
+
+        if (hasMore && orders.length > 0) {
+            const lastOrder = orders[orders.length - 1];
+
+            nextCursor = Buffer.from(
+                JSON.stringify({
+                    createdAt: lastOrder.createdAt.toISOString(),
+                    id: lastOrder._id.toString(),
+                })
+            ).toString("base64url");
+        }
+
+        return Response.json({
+            success: true,
+            data: {
+                orders: formattedOrders,
+                nextCursor,
+                hasMore,
+            },
+        });
 
     } catch (error) {
         return apiErrorResponse(error);
