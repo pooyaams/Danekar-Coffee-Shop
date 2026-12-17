@@ -3,6 +3,8 @@ import {connectToDB} from "@/lib/mongodb";
 import Order from "@/models/order";
 import {getCurrentUser} from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
 
     let lastOrders;
@@ -19,6 +21,6 @@ export default async function DashboardPage() {
     }
 
     return (
-        <DashboardContent lastOrders={JSON.parse(JSON.stringify(lastOrders))}/>
+        <DashboardContent lastOrders={JSON.parse(JSON.stringify(lastOrders ?? []))}/>
     );
 }
