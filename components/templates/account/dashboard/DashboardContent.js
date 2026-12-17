@@ -5,7 +5,7 @@ import {ORDER_STATUS} from "@/lib/constants";
 import {toToman} from "@/lib/utils"
 import {useAuth} from "@/context/AuthContext";
 
-function DashboardContent({lastOrders}) {
+function DashboardContent({lastOrders, accountStatus}) {
     const {user} = useAuth();
 
     const isProfileCompleted = Boolean(user?.phone && user?.email);
@@ -35,47 +35,38 @@ function DashboardContent({lastOrders}) {
 
             {/* آمار */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <Link
-                    href="/account/orders"
-                    className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition"
-                >
+                <Link href="/account/orders" className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gold-soft-light">
                         <ShoppingBag size={18} className="text-on-gold-soft" />
                     </div>
                     <div className="text-xs text-text-soft">سفارش‌های من</div>
+                    <div className="text-lg font-bold mt-1">{accountStatus.ordersCount}</div>
                 </Link>
 
-                <Link
-                    href="/account/wishlist"
-                    className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition"
-                >
+                <Link href="/account/wishlist" className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gold-soft-light">
                         <Heart size={18} className="text-on-gold-soft" />
                     </div>
                     <div className="text-xs text-text-soft">علاقه‌مندی‌ها</div>
+                    <div className="text-lg font-bold mt-1">{accountStatus.wishedCount}</div>
                 </Link>
 
-                <Link
-                    href="/account/reviews"
-                    className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition"
-                >
+                <Link href="/account/reviews" className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gold-soft-light">
                         <MessageSquare size={18} className="text-on-gold-soft" />
                     </div>
                     <div className="text-xs text-text-soft">نظرهای ثبت‌شده</div>
+                    <div className="text-lg font-bold mt-1">{accountStatus.reviewsCount}</div>
                 </Link>
 
-                <Link
-                    href="/account/tickets"
-                    className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition"
-                >
+                <Link href="/account/tickets" className="rounded-2xl p-4 bg-surface border border-border hover:bg-bg-soft transition">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gold-soft-light">
                         <LifeBuoy size={18} className="text-on-gold-soft" />
                     </div>
                     <div className="text-xs text-text-soft">تیکت‌های پشتیبانی</div>
+                    <div className="text-lg font-bold mt-1">{accountStatus.ticketsCount}</div>
                 </Link>
             </div>
-
             {/* آخرین سفارش‌ها */}
             <div className="rounded-2xl p-5 bg-surface border border-border">
                 <div className="flex items-center justify-between mb-4">
