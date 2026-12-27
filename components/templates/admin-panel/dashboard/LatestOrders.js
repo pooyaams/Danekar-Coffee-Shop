@@ -7,15 +7,7 @@ import {
 } from "@/components/templates/admin-panel/components";
 
 import { toToman } from "@/lib/utils";
-
-const orderStatus = {
-    pending: { label: "در انتظار پرداخت", tone: "warning" },
-    processing: { label: "در حال پردازش", tone: "info" },
-    review_required: { label: "نیازمند بررسی", tone: "danger" },
-    shipped: { label: "ارسال‌شده", tone: "purple" },
-    delivered: { label: "تحویل‌شده", tone: "success" },
-    cancelled: { label: "لغوشده", tone: "danger" },
-};
+import { orderStatus } from "@/lib/constants";
 
 export default function LatestOrders({ orders }) {
     return (

@@ -277,7 +277,7 @@ export function SearchFilter({
                         className="w-full appearance-none bg-transparent pl-6 text-sm text-text outline-none"
                     >
                         {filterOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
+                            <option key={option.value} value={option.value} className="bg-surface text-text px-1">
                                 {option.label}
                             </option>
                         ))}
