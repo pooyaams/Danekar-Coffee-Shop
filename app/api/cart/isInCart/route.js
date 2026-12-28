@@ -1,6 +1,9 @@
-import { getCurrentUser } from "@/lib/auth";
+
 import mongoose from "mongoose";
+
+import { getCurrentUser } from "@/lib/auth";
 import { connectToDB } from "@/lib/mongodb";
+
 import Product from "@/models/product";
 import Cart from "@/models/cart";
 
@@ -12,6 +15,7 @@ export async function GET(req) {
             return Response.json({
                 isInCart: false,
                 quantity: 0,
+                itemId: null,
             });
         }
 
@@ -19,7 +23,6 @@ export async function GET(req) {
 
         const productId = searchParams.get("productId");
         const variantId = searchParams.get("variantId");
-        const grind = searchParams.get("grind");
 
         if (
             !mongoose.Types.ObjectId.isValid(productId) ||
@@ -34,7 +37,7 @@ export async function GET(req) {
         await connectToDB();
 
         const product = await Product.findById(productId)
-            .select("productType")
+            .select("_id")
             .lean();
 
         if (!product) {
@@ -44,24 +47,18 @@ export async function GET(req) {
             );
         }
 
-        const needsGrind = product.productType === "coffee";
-
         const cart = await Cart.findOne({
             user: user.userId,
         }).lean();
 
-        const cartItem = cart?.items.find((item) => {
+        const cartItem = cart?.items?.find((item) => {
             const sameProduct =
                 item.product.toString() === productId;
 
             const sameVariant =
                 item.variantId.toString() === variantId;
 
-            const sameGrind = needsGrind
-                ? item.grind === grind
-                : !item.grind;
-
-            return sameProduct && sameVariant && sameGrind;
+            return sameProduct && sameVariant;
         });
 
         return Response.json({
@@ -69,9 +66,8 @@ export async function GET(req) {
             quantity: cartItem?.quantity ?? 0,
             itemId: cartItem?._id?.toString() ?? null,
         });
-
-    } catch (err) {
-        console.error("Check cart error:", err);
+    } catch (error) {
+        console.error("Check cart error:", error);
 
         return Response.json(
             { message: "خطا در بررسی سبد خرید." },

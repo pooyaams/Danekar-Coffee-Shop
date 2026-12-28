@@ -1,13 +1,20 @@
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star, ArrowLeft, Heart } from "lucide-react";
+import { Star, ArrowLeft } from "lucide-react";
 import { toToman } from "@/lib/utils";
 import ProductWishBtn from "@/components/modules/ProductWishBtn";
 
 function ProductCard({ product }) {
     const variant = product?.variants?.[0];
-    const rating = Math.min(5, Math.max(0, Number(product?.ratingAverage) || 0));
+    const category = product?.categoryRef;
+    const categoryName = category?.name || product?.category;
+
+    const rating = Math.min(
+        5,
+        Math.max(0, Number(product?.ratingAverage) || 0)
+    );
 
     const discount =
         variant?.oldPrice > variant?.price
@@ -19,16 +26,16 @@ function ProductCard({ product }) {
     const description =
         product?.shortDescription ||
         product?.details?.tastingNotes?.join("، ") ||
-        product?.category;
+        categoryName;
 
     const productInfo =
-        product?.productType === "coffee"
+        category?.productType === "coffee"
             ? product?.details?.roast
                 ? `رست ${product.details.roast}`
-                : product?.category
+                : categoryName
             : product?.details?.capacity
                 ? `ظرفیت ${product.details.capacity}`
-                : product?.category;
+                : categoryName;
 
     return (
         <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lg">
@@ -62,7 +69,10 @@ function ProductCard({ product }) {
                 ) : null}
             </Link>
 
-            <ProductWishBtn isWished={product?.isWished} id={product._id.toString()} />
+            <ProductWishBtn
+                isWished={product?.isWished}
+                id={product._id.toString()}
+            />
 
             {/* اطلاعات محصول */}
             <div className="flex flex-1 flex-col p-3.5 md:p-4">

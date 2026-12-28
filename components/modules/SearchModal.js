@@ -4,13 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import {
-    Search,
-    X,
-    Clock,
-    TrendingUp,
-    FileText,
-} from "lucide-react";
+import { Search, X, Clock, TrendingUp, FileText } from "lucide-react";
 
 import {
     RECENT_KEY,
@@ -60,9 +54,7 @@ export default function SearchModal({ open, onClose }) {
         }
 
         try {
-            const stored = JSON.parse(
-                localStorage.getItem(RECENT_KEY) || "[]"
-            );
+            const stored = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
 
             setRecent(Array.isArray(stored) ? stored : []);
         } catch {
@@ -71,10 +63,7 @@ export default function SearchModal({ open, onClose }) {
 
         document.body.classList.add("overflow-hidden");
 
-        const focusTimer = setTimeout(
-            () => inputRef.current?.focus(),
-            50
-        );
+        const focusTimer = setTimeout(() => inputRef.current?.focus(), 50);
 
         function handleKeyDown(event) {
             if (event.key === "Escape") {
@@ -119,31 +108,25 @@ export default function SearchModal({ open, onClose }) {
                     `/api/search?q=${encodeURIComponent(debouncedTerm)}`,
                     {
                         signal: controller.signal,
-                    }
+                    },
                 );
 
                 const data = await response.json();
 
                 if (!response.ok) {
                     throw new Error(
-                        data.message || "خطا در دریافت نتایج جستجو."
+                        data.message || "خطا در دریافت نتایج جستجو.",
                     );
                 }
 
                 setResults({
-                    products: Array.isArray(data.products)
-                        ? data.products
-                        : [],
-                    articles: Array.isArray(data.articles)
-                        ? data.articles
-                        : [],
+                    products: Array.isArray(data.products) ? data.products : [],
+                    articles: Array.isArray(data.articles) ? data.articles : [],
                 });
             } catch (error) {
                 if (error.name === "AbortError") return;
 
-                setError(
-                    error.message || "خطا در ارتباط با سرور."
-                );
+                setError(error.message || "خطا در ارتباط با سرور.");
             } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false);
@@ -156,28 +139,19 @@ export default function SearchModal({ open, onClose }) {
         return () => {
             controller.abort();
         };
-    }, [
-        open,
-        canSearch,
-        term,
-        debouncedTerm,
-        retryCount,
-    ]);
+    }, [open, canSearch, term, debouncedTerm, retryCount]);
 
     // ذخیره عبارت در تاریخچه جستجو
     function saveRecent(term) {
-        const next = [
-            term,
-            ...recent.filter((item) => item !== term),
-        ].slice(0, MAX_RECENT);
+        const next = [term, ...recent.filter((item) => item !== term)].slice(
+            0,
+            MAX_RECENT,
+        );
 
         setRecent(next);
 
         try {
-            localStorage.setItem(
-                RECENT_KEY,
-                JSON.stringify(next)
-            );
+            localStorage.setItem(RECENT_KEY, JSON.stringify(next));
         } catch {
             // ذخیره تاریخچه اختیاری است.
         }
@@ -211,8 +185,7 @@ export default function SearchModal({ open, onClose }) {
     if (!open || !mounted) return null;
 
     const hasResults =
-        results.products.length > 0 ||
-        results.articles.length > 0;
+        results.products.length > 0 || results.articles.length > 0;
 
     return createPortal(
         <div
@@ -229,24 +202,18 @@ export default function SearchModal({ open, onClose }) {
 
             {/* بدنه مودال */}
             <div className="relative flex h-full flex-col overflow-hidden bg-bg sm:mx-auto sm:mt-[10vh] sm:h-auto sm:max-h-[78vh] sm:max-w-2xl sm:rounded-3xl sm:border sm:border-border sm:bg-surface sm:shadow-2xl">
-
                 {/* نوار جستجو */}
                 <form
                     onSubmit={handleSubmit}
                     className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-5"
                 >
-                    <Search
-                        size={19}
-                        className="shrink-0 text-text-soft"
-                    />
+                    <Search size={19} className="shrink-0 text-text-soft" />
 
                     <input
                         ref={inputRef}
                         type="text"
                         value={query}
-                        onChange={(event) =>
-                            setQuery(event.target.value)
-                        }
+                        onChange={(event) => setQuery(event.target.value)}
                         placeholder="جستجوی قهوه، تجهیزات و مقاله‌ها..."
                         className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-text-soft"
                     />
@@ -276,7 +243,6 @@ export default function SearchModal({ open, onClose }) {
 
                 {/* محتوای مودال */}
                 <div className="flex-1 space-y-6 overflow-y-auto p-4 sm:p-5">
-
                     {/* حالت اولیه */}
                     {!term ? (
                         <>
@@ -351,9 +317,7 @@ export default function SearchModal({ open, onClose }) {
                     ) : error ? (
                         /* خطا */
                         <div className="py-10 text-center">
-                            <p className="text-sm text-red-500">
-                                {error}
-                            </p>
+                            <p className="text-sm text-red-500">{error}</p>
 
                             <button
                                 type="button"
@@ -406,7 +370,9 @@ export default function SearchModal({ open, onClose }) {
                                                     </div>
 
                                                     <div className="mt-0.5 text-xs text-text-soft">
-                                                        {product.category}
+                                                        {product.categoryRef
+                                                            ?.name ||
+                                                            product.category}
                                                     </div>
                                                 </div>
 
@@ -487,8 +453,8 @@ export default function SearchModal({ open, onClose }) {
                             </h3>
 
                             <p className="mt-1.5 max-w-xs text-xs leading-6 text-text-soft">
-                                املای عبارت را بررسی کنید یا از
-                                جستجوهای پرطرفدار استفاده کنید.
+                                املای عبارت را بررسی کنید یا از جستجوهای
+                                پرطرفدار استفاده کنید.
                             </p>
 
                             <button
@@ -503,6 +469,6 @@ export default function SearchModal({ open, onClose }) {
                 </div>
             </div>
         </div>,
-        document.body
+        document.body,
     );
 }

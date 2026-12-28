@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const variantSchema = new mongoose.Schema({
@@ -28,13 +29,20 @@ variantSchema.pre("validate", function (next) {
             this.label = "استاندارد";
         }
     }
+
     next();
 });
 
 const productSchema = new mongoose.Schema(
     {
         name: { type: String, required: true, trim: true },
-        slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
+        slug: {
+            type: String,
+            required: true,
+            unique: true,
+            trim: true,
+            lowercase: true,
+        },
         description: { type: String, default: "" },
         shortDescription: {
             type: String,
@@ -43,12 +51,32 @@ const productSchema = new mongoose.Schema(
             maxlength: 200,
         },
 
+        // فیلد قدیمی؛ فقط در دوره انتقال نگه داشته می‌شود.
         category: {
             type: String,
-            enum: ["اسپرسو", "دان کامل", "آسیاب‌شده", "کپسول", "لوازم دم‌آوری"],
+            enum: [
+                "اسپرسو",
+                "دان کامل",
+                "آسیاب‌شده",
+                "کپسول",
+                "لوازم دم‌آوری",
+            ],
             required: true,
         },
-        productType: { type: String, enum: ["coffee", "equipment"], required: true },
+
+        // ارتباط جدید با مدل Category
+        categoryRef: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Category",
+            default: undefined,
+        },
+
+        // فعلاً برای سازگاری با مصرف‌کننده‌های فعلی حفظ می‌شود.
+        productType: {
+            type: String,
+            enum: ["coffee", "equipment"],
+            required: true,
+        },
 
         details: {
             // for coffee
@@ -94,15 +122,23 @@ const productSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+productSchema.index({ categoryRef: 1 });
+
 productSchema.pre("validate", function (next) {
-    this.productType = this.category === "لوازم دم‌آوری" ? "equipment" : "coffee";
+    // این منطق تا زمان انتقال کامل مصرف‌کننده‌ها حفظ می‌شود.
+    this.productType =
+        this.category === "لوازم دم‌آوری" ? "equipment" : "coffee";
 
     const prices = this.variants
-        .map((v) => v.price)
-        .filter((p) => typeof p === "number");
-    if (prices.length) this.minPrice = Math.min(...prices);
+        .map((variant) => variant.price)
+        .filter((price) => typeof price === "number");
+
+    if (prices.length) {
+        this.minPrice = Math.min(...prices);
+    }
 
     next();
 });
 
-export default mongoose.models.Product || mongoose.model("Product", productSchema);
+export default mongoose.models.Product ||
+    mongoose.model("Product", productSchema);

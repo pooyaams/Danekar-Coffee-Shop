@@ -1,32 +1,33 @@
-import React from 'react';
-import {toToman} from "@/lib/utils";
+
+import React from "react";
+import { toToman } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Star, ArrowLeft  } from "lucide-react";
+import { Heart, Star, ArrowLeft } from "lucide-react";
+import ProductWishBtn from "@/components/modules/ProductWishBtn";
 
-function ProductCardRow({product}) {
-
+function ProductCardRow({ product }) {
     const variant = product.variants?.[0];
+    const category = product.categoryRef;
+    const categoryName = category?.name || product.category;
 
     const discount =
         variant?.oldPrice > variant?.price
             ? Math.round(
-                ((variant.oldPrice - variant.price) /
-                    variant.oldPrice) *
-                100
+                ((variant.oldPrice - variant.price) / variant.oldPrice) * 100
             )
             : 0;
 
     const rating = Number(product.ratingAverage) || 0;
 
     const productInfo =
-        product.productType === "coffee"
+        category?.productType === "coffee"
             ? product.details?.roast
                 ? `رست ${product.details.roast}`
-                : product.category
+                : categoryName
             : product.details?.capacity
                 ? `ظرفیت ${product.details.capacity}`
-                : product.category;
+                : categoryName;
 
     const description =
         product.shortDescription ||
@@ -35,7 +36,6 @@ function ProductCardRow({product}) {
 
     return (
         <article
-            key={product._id}
             className="group flex gap-3 overflow-hidden rounded-2xl border border-border bg-surface p-3 transition-all duration-300 hover:border-gold/50 hover:shadow-md md:gap-5 md:p-4"
         >
             {/* تصویر محصول */}
@@ -60,32 +60,24 @@ function ProductCardRow({product}) {
                 </Link>
 
                 {discount > 0 && (
-                    <span
-                        className="absolute right-1.5 top-1.5 rounded-full bg-rust px-2 py-1 text-[9px] font-bold text-white md:right-2 md:top-2 md:text-[10px]">
-                                    {discount}٪ تخفیف
-                                </span>
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-rust px-2 py-1 text-[9px] font-bold text-white md:right-2 md:top-2 md:text-[10px]">
+                        {discount}٪ تخفیف
+                    </span>
                 )}
 
-                <button
-                    type="button"
-                    aria-label="افزودن به علاقه‌مندی‌ها"
-                    className="absolute bottom-1.5 left-1.5 flex h-8 w-8 items-center justify-center rounded-full border border-border/50 bg-surface/90 text-text shadow-sm backdrop-blur transition-all hover:scale-110 hover:text-rust md:bottom-2 md:left-2"
-                >
-                    <Heart size={15}/>
-                </button>
+                <ProductWishBtn isWished={product.isWished} id={product._id}/>
             </div>
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-center justify-between gap-2">
-                                <span className="truncate text-[10px] font-semibold text-text-soft md:text-xs">
-                                    {productInfo}
-                                </span>
+                    <span className="truncate text-[10px] font-semibold text-text-soft md:text-xs">
+                        {productInfo}
+                    </span>
 
                     {product.badge && discount === 0 && (
-                        <span
-                            className="shrink-0 rounded-full bg-gold-soft-light px-2 py-1 text-[9px] font-bold text-on-gold-soft">
-                                        {product.badge}
-                                    </span>
+                        <span className="shrink-0 rounded-full bg-gold-soft-light px-2 py-1 text-[9px] font-bold text-on-gold-soft">
+                            {product.badge}
+                        </span>
                     )}
                 </div>
 
@@ -107,19 +99,19 @@ function ProductCardRow({product}) {
                             className="fill-gold text-gold"
                         />
                         <span className="text-[11px] font-bold text-text">
-                                        {rating.toLocaleString("fa-IR", {
-                                            maximumFractionDigits: 1,
-                                        })}
-                                    </span>
+                            {rating.toLocaleString("fa-IR", {
+                                maximumFractionDigits: 1,
+                            })}
+                        </span>
                         <span className="text-[10px] text-text-soft">
-                                        ({product.ratingCount || 0} نظر)
-                                    </span>
+                            ({product.ratingCount || 0} نظر)
+                        </span>
                     </div>
 
                     {product.details?.process && (
                         <span className="text-[10px] text-text-soft">
-                                        فرآوری {product.details.process}
-                                    </span>
+                            فرآوری {product.details.process}
+                        </span>
                     )}
                 </div>
 
@@ -133,9 +125,7 @@ function ProductCardRow({product}) {
                         )}
 
                         <p className="whitespace-nowrap text-sm font-black text-text md:text-base">
-                            {variant
-                                ? toToman(variant.price)
-                                : "ناموجود"}
+                            {variant ? toToman(variant.price) : "ناموجود"}
                         </p>
                     </div>
 
@@ -144,7 +134,7 @@ function ProductCardRow({product}) {
                         aria-label={`مشاهده ${product.name}`}
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold text-on-gold transition-colors hover:bg-gold/80 md:h-9 md:w-9"
                     >
-                        <ArrowLeft size={17}/>
+                        <ArrowLeft size={17} />
                     </Link>
                 </div>
             </div>

@@ -1,10 +1,11 @@
+
 "use client";
 
-import { Heart } from "lucide-react";
+import { Heart, HeartCrack } from "lucide-react";
 import Link from "next/link";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import ProductCard from "@/components/modules/ProductCard";
-import {fetchWishlist} from "@/lib/fetchUsersWishlist";
+import { fetchWishlist } from "@/lib/fetchUsersWishlist";
 import AppSkeleton from "@/components/ui/AppSkeleton";
 
 function WishlistContent() {
@@ -12,10 +13,10 @@ function WishlistContent() {
         data,
         isLoading,
         isError,
-        error,
         fetchNextPage,
         hasNextPage,
         isFetchingNextPage,
+        refetch,
     } = useInfiniteQuery({
         queryKey: ["wishlist"],
         queryFn: fetchWishlist,
@@ -26,10 +27,12 @@ function WishlistContent() {
                 : undefined,
     });
 
-    const items = data?.pages.flatMap((page) => page.products).map((product) => ({
-        ...product,
-        isWished: true,
-    })) ?? [];
+    const items = data?.pages
+        .flatMap((page) => page.products)
+        .map((product) => ({
+            ...product,
+            isWished: true,
+        })) ?? [];
 
     if (isLoading) {
         return (
@@ -37,8 +40,13 @@ function WishlistContent() {
                 <h1 className="text-xl md:text-2xl font-extrabold text-text">
                     علاقه‌مندی‌ها
                 </h1>
+
                 <div className="mt-2">
-                    <AppSkeleton width={125} height={16} className="rounded-md" />
+                    <AppSkeleton
+                        width={125}
+                        height={16}
+                        className="rounded-md"
+                    />
                 </div>
 
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mt-6">

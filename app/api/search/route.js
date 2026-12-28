@@ -1,12 +1,14 @@
-import {connectToDB} from "@/lib/mongodb";
+
+import { connectToDB } from "@/lib/mongodb";
 import Product from "@/models/product";
+import Category from "@/models/category";
 import Article from "@/models/article";
 import {
     MIN_SEARCH_LENGTH,
     MAX_SEARCH_LENGTH,
     PRODUCT_LIMIT,
-    ARTICLE_LIMIT
-} from "@/lib/constants"
+    ARTICLE_LIMIT,
+} from "@/lib/constants";
 
 function normalizeQuery(value) {
     return value
@@ -22,7 +24,7 @@ function escapeRegex(value) {
 
 export async function GET(request) {
     try {
-        const {searchParams} = new URL(request.url);
+        const { searchParams } = new URL(request.url);
 
         const rawQuery = searchParams.get("q") || "";
         const query = normalizeQuery(rawQuery);
@@ -35,7 +37,7 @@ export async function GET(request) {
                     message: "عبارت جستجو باید حداقل ۳ کاراکتر باشد.",
                     code: "SEARCH_QUERY_TOO_SHORT",
                 },
-                {status: 400}
+                { status: 400 }
             );
         }
 
@@ -45,7 +47,7 @@ export async function GET(request) {
                     message: "عبارت جستجو بیش از حد طولانی است.",
                     code: "SEARCH_QUERY_TOO_LONG",
                 },
-                {status: 400}
+                { status: 400 }
             );
         }
 
@@ -53,35 +55,54 @@ export async function GET(request) {
 
         const regex = new RegExp(escapeRegex(query), "i");
 
+        const matchingCategories = await Category.find({
+            name: regex,
+            isActive: true,
+        })
+            .select("_id")
+            .lean();
+
+        const productConditions = [
+            { name: regex },
+            { shortDescription: regex },
+            { description: regex },
+            { "details.origin": regex },
+            { "details.tastingNotes": regex },
+        ];
+
+        if (matchingCategories.length) {
+            productConditions.push({
+                categoryRef: {
+                    $in: matchingCategories.map((category) => category._id),
+                },
+            });
+        }
+
         const [products, articles] = await Promise.all([
             Product.find({
                 isActive: true,
-                "variants.stock": {$gt: 0},
-                $or: [
-                    {name: regex},
-                    {shortDescription: regex},
-                    {description: regex},
-                    {"details.origin": regex},
-                    {"details.tastingNotes": regex},
-                ],
+                "variants.stock": { $gt: 0 },
+                $or: productConditions,
             })
-                .select(
-                    "name slug category images variants"
-                )
-                .sort({createdAt: -1})
+                .select("name slug category categoryRef images variants")
+                .populate({
+                    path: "categoryRef",
+                    select: "name slug productType requiresGrind",
+                })
+                .sort({ createdAt: -1 })
                 .limit(PRODUCT_LIMIT)
                 .lean(),
 
             Article.find({
                 isPublished: true,
                 $or: [
-                    {title: regex},
-                    {excerpt: regex},
-                    {tags: regex},
+                    { title: regex },
+                    { excerpt: regex },
+                    { tags: regex },
                 ],
             })
                 .select("title slug category excerpt")
-                .sort({publishedAt: -1, _id: -1})
+                .sort({ publishedAt: -1, _id: -1 })
                 .limit(ARTICLE_LIMIT)
                 .lean(),
         ]);
@@ -96,6 +117,7 @@ export async function GET(request) {
                 name: product.name,
                 slug: product.slug,
                 category: product.category,
+                categoryRef: product.categoryRef,
                 price: availableVariants[0]?.price ?? null,
                 image: product.images?.[0] || null,
             };
@@ -116,8 +138,8 @@ export async function GET(request) {
         console.error("search error:", error);
 
         return Response.json(
-            {message: "خطا در جستجو."},
-            {status: 500}
+            { message: "خطا در جستجو." },
+            { status: 500 }
         );
     }
 }

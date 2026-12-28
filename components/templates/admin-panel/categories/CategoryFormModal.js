@@ -19,7 +19,8 @@ function createInitialForm(category) {
         slug: category?.slug || "",
         description: category?.description || "",
         productType: category?.productType || "coffee",
-        requiresGrind: category?.requiresGrind ?? true,
+        requiresGrind:
+            category?.requiresGrind ?? category?.productType !== "equipment",
         sortOrder: String(category?.sortOrder ?? 0),
     };
 }
@@ -83,10 +84,20 @@ export default function CategoryFormModal({ category, onClose }) {
     function handleChange(event) {
         const { name, value, type, checked } = event.target;
 
-        setForm((current) => ({
-            ...current,
-            [name]: type === "checkbox" ? checked : value,
-        }));
+        setForm((current) => {
+            if (name === "productType") {
+                return {
+                    ...current,
+                    productType: value,
+                    requiresGrind: value === "coffee",
+                };
+            }
+
+            return {
+                ...current,
+                [name]: type === "checkbox" ? checked : value,
+            };
+        });
     }
 
     function handleSubmit(event) {
@@ -148,7 +159,6 @@ export default function CategoryFormModal({ category, onClose }) {
                             className={inputClassName}
                         >
                             <option value="coffee">قهوه</option>
-
                             <option value="equipment">تجهیزات</option>
                         </select>
                     </Field>

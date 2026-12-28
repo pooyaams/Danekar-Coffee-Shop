@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 
@@ -14,11 +15,36 @@ import ShopPageProductList from "@/components/templates/shop/ShopPageProductList
 import ShopMobileFilters from "@/components/templates/shop/ShopMobileFilters";
 import { fetchProducts } from "@/lib/fetchProducts";
 
+async function fetchCategories() {
+    const response = await fetch("/api/category");
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(
+            data.message || "خطا در دریافت دسته‌بندی‌ها."
+        );
+    }
+
+    return data.data.categories;
+}
+
 function ShopMainContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
     const search = searchParams.get("search")?.trim() || "";
+
+    // دریافت دسته‌بندی‌های فعال از سرور
+    const {
+        data: categories = [],
+        isPending: categoriesLoading,
+        isError: categoriesError,
+    } = useQuery({
+        queryKey: ["categories"],
+        queryFn: fetchCategories,
+        staleTime: 5 * 60 * 1000,
+    });
 
     // فیلترها
     const [cats, setCats] = useState(new Set());
@@ -91,11 +117,17 @@ function ShopMainContent() {
         data?.pages[0]?.pagination.total || 0;
 
     const activeChips = [
-        ...Array.from(cats).map((value) => ({
-            group: "cat",
-            value,
-            label: value,
-        })),
+        ...Array.from(cats).map((slug) => {
+            const category = categories.find(
+                (item) => item.slug === slug
+            );
+
+            return {
+                group: "cat",
+                value: slug,
+                label: category?.name || slug,
+            };
+        }),
 
         ...Array.from(roasts).map((value) => ({
             group: "roast",
@@ -154,6 +186,10 @@ function ShopMainContent() {
     }
 
     const filterProps = {
+        categories,
+        categoriesLoading,
+        categoriesError,
+
         cats,
         roasts,
         processes,

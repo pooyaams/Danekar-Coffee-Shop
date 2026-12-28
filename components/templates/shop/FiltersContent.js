@@ -1,7 +1,6 @@
 
 import React from "react";
 import {
-    CATEGORIES,
     PROCESSES,
     RATING_OPTIONS,
     ROASTS,
@@ -33,6 +32,54 @@ function FilterGroup({ title, options, active, onToggle }) {
                     </label>
                 ))}
             </div>
+        </div>
+    );
+}
+
+function CategoryFilterGroup({
+    categories,
+    active,
+    onToggle,
+    isLoading,
+    isError,
+}) {
+    return (
+        <div>
+            <h3 className="font-bold text-sm mb-3 text-text">
+                دسته‌بندی
+            </h3>
+
+            {isLoading ? (
+                <p className="text-xs text-text-soft">
+                    در حال دریافت دسته‌بندی‌ها...
+                </p>
+            ) : isError ? (
+                <p className="text-xs text-rust">
+                    دریافت دسته‌بندی‌ها ناموفق بود.
+                </p>
+            ) : categories.length === 0 ? (
+                <p className="text-xs text-text-soft">
+                    دسته‌بندی فعالی وجود ندارد.
+                </p>
+            ) : (
+                <div className="space-y-2 text-sm">
+                    {categories.map((category) => (
+                        <label
+                            key={category.id}
+                            className="flex items-center gap-2 cursor-pointer text-text"
+                        >
+                            <input
+                                type="checkbox"
+                                checked={active.has(category.slug)}
+                                onChange={() => onToggle(category.slug)}
+                                className="w-4 h-4 rounded accent-gold"
+                            />
+
+                            <span>{category.name}</span>
+                        </label>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
@@ -101,14 +148,30 @@ function PriceRange({ id, maxPrice, onChange }) {
     );
 }
 
-function FiltersContent({idPrefix, cats, roasts, processes, maxPrice, minRating, onToggleCategory, onToggleRoast, onToggleProcess, onMaxPriceChange, onMinRatingChange}) {
+function FiltersContent({
+    idPrefix,
+    categories,
+    categoriesLoading,
+    categoriesError,
+    cats,
+    roasts,
+    processes,
+    maxPrice,
+    minRating,
+    onToggleCategory,
+    onToggleRoast,
+    onToggleProcess,
+    onMaxPriceChange,
+    onMinRatingChange,
+}) {
     return (
         <div className="space-y-7">
-            <FilterGroup
-                title="دسته‌بندی"
-                options={CATEGORIES}
+            <CategoryFilterGroup
+                categories={categories}
                 active={cats}
                 onToggle={onToggleCategory}
+                isLoading={categoriesLoading}
+                isError={categoriesError}
             />
 
             <div className="border-t border-border pt-6">

@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 import { getCurrentUser } from "@/lib/auth";
@@ -51,7 +52,12 @@ export async function POST(req) {
         const product = await Product.findOne({
             _id: productId,
             isActive: true,
-        }).lean();
+        })
+            .populate({
+                path: "categoryRef",
+                select: "name slug productType requiresGrind isActive",
+            })
+            .lean();
 
         if (!product) {
             return Response.json(
@@ -96,10 +102,7 @@ export async function POST(req) {
             const sameVariant =
                 item.variantId.toString() === variantId;
 
-            const sameGrind =
-                (item.grind || undefined) === selectedGrind;
-
-            return sameProduct && sameVariant && sameGrind;
+            return sameProduct && sameVariant;
         });
 
         if (duplicateItem) {
@@ -151,18 +154,34 @@ export async function PATCH(req) {
             );
         }
 
-        const { itemId, quantity } = await req.json();
+        const { itemId, productId, variantId, quantity } = await req.json();
 
-        if (!mongoose.Types.ObjectId.isValid(itemId)) {
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            return Response.json(
+                { message: "تعداد باید حداقل یک باشد." },
+                { status: 400 }
+            );
+        }
+
+        if (
+            itemId &&
+            !mongoose.Types.ObjectId.isValid(itemId)
+        ) {
             return Response.json(
                 { message: "شناسه قلم سبد خرید معتبر نیست." },
                 { status: 400 }
             );
         }
 
-        if (!Number.isInteger(quantity) || quantity < 1) {
+        if (
+            !itemId &&
+            (
+                !mongoose.Types.ObjectId.isValid(productId) ||
+                !mongoose.Types.ObjectId.isValid(variantId)
+            )
+        ) {
             return Response.json(
-                { message: "تعداد باید حداقل یک باشد." },
+                { message: "شناسه محصول یا تنوع معتبر نیست." },
                 { status: 400 }
             );
         }
@@ -178,11 +197,24 @@ export async function PATCH(req) {
             );
         }
 
-        const item = cart.items.id(itemId);
+        // پشتیبانی از هر دو قرارداد:
+        // itemId برای صفحه سبد خرید
+        // productId + variantId برای صفحه جزئیات محصول
+        const item = itemId
+            ? cart.items.id(itemId)
+            : cart.items.find((cartItem) => {
+                const sameProduct =
+                    cartItem.product.toString() === productId;
+
+                const sameVariant =
+                    cartItem.variantId.toString() === variantId;
+
+                return sameProduct && sameVariant;
+            });
 
         if (!item) {
             return Response.json(
-                { message: "این قلم در سبد خرید وجود ندارد." },
+                { message: "این محصول با این تنوع در سبد خرید وجود ندارد." },
                 { status: 404 }
             );
         }
@@ -212,7 +244,10 @@ export async function PATCH(req) {
             // مجموع تعداد سایر ردیف‌های همین محصول و تنوع
             const otherQuantity = cart.items.reduce(
                 (total, cartItem) => {
-                    if (cartItem._id.toString() === itemId) {
+                    if (
+                        cartItem._id.toString() ===
+                        item._id.toString()
+                    ) {
                         return total;
                     }
 
@@ -253,6 +288,7 @@ export async function PATCH(req) {
         return Response.json({
             message: "تعداد با موفقیت به‌روزرسانی شد.",
             quantity: item.quantity,
+            itemId: item._id.toString(),
         });
     } catch (error) {
         console.error("update cart quantity error:", error);
@@ -281,7 +317,11 @@ export async function GET() {
         const cart = await Cart.findOne({ user: userId })
             .populate({
                 path: "items.product",
-                select: "name slug variants images isActive category productType",
+                select: "name slug variants images isActive category categoryRef productType",
+                populate: {
+                    path: "categoryRef",
+                    select: "name slug productType requiresGrind isActive",
+                },
             })
             .lean();
 

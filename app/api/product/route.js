@@ -1,7 +1,9 @@
+
 import { connectToDB } from "@/lib/mongodb";
 import Product from "@/models/product";
+import Category from "@/models/category";
 import { PAGE_SIZE } from "@/lib/constants";
-import {escapeRegex, normalizeQuery} from "@/lib/utils";
+import { escapeRegex, normalizeQuery } from "@/lib/utils";
 import { getProductsWithUserStats } from "@/lib/products";
 
 const SORT_OPTIONS = {
@@ -58,18 +60,55 @@ export async function GET(request) {
                 "i"
             );
 
+            const matchingCategories = await Category.find({
+                name: searchRegex,
+                isActive: true,
+            })
+                .select("_id")
+                .lean();
+
             filter.$or = [
                 { name: searchRegex },
                 { shortDescription: searchRegex },
                 { description: searchRegex },
-                { category: searchRegex },
                 { "details.origin": searchRegex },
                 { "details.tastingNotes": searchRegex },
+                ...(matchingCategories.length
+                    ? [{
+                        categoryRef: {
+                            $in: matchingCategories.map((category) => category._id),
+                        },
+                    }]
+                    : []),
             ];
         }
 
         if (categories.length) {
-            filter.category = { $in: categories };
+            const categoryConditions = [
+                { slug: { $in: categories } },
+                { name: { $in: categories } },
+            ];
+
+            const validObjectIds = categories.filter((value) =>
+                /^[a-f\d]{24}$/i.test(value)
+            );
+
+            if (validObjectIds.length) {
+                categoryConditions.push({
+                    _id: { $in: validObjectIds },
+                });
+            }
+
+            const matchingCategories = await Category.find({
+                $or: categoryConditions,
+                isActive: true,
+            })
+                .select("_id")
+                .lean();
+
+            filter.categoryRef = {
+                $in: matchingCategories.map((category) => category._id),
+            };
         }
 
         if (roasts.length) {
@@ -93,8 +132,12 @@ export async function GET(request) {
         const [products, total] = await Promise.all([
             Product.find(filter)
                 .select(
-                    "name slug shortDescription category productType details badge images variants minPrice ratingAverage ratingCount soldCount createdAt"
+                    "name slug shortDescription category categoryRef productType details badge images variants minPrice ratingAverage ratingCount soldCount createdAt"
                 )
+                .populate({
+                    path: "categoryRef",
+                    select: "name slug productType requiresGrind isActive sortOrder",
+                })
                 .sort(sortOption)
                 .skip(skip)
                 .limit(PAGE_SIZE)
