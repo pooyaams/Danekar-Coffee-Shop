@@ -1,64 +1,108 @@
-import {getCurrentUser} from "@/lib/auth";
+import mongoose from "mongoose";
+
+import { getCurrentUser } from "@/lib/auth";
+import { connectToDB } from "@/lib/mongodb";
+
+import { ApiError, apiErrorResponse } from "@/lib/api-error";
+
 import Ticket from "@/models/ticket";
 
-export async function POST(req, {params}) {
-    try {
+const MAX_MESSAGE_LENGTH = 5000;
 
+export async function POST(request, { params }) {
+    try {
         const user = await getCurrentUser();
-        const {userId} = user;
 
         if (!user?.userId) {
-            return Response.json(
-                { message: "ابتدا وارد حساب کاربری شوید." },
-                { status: 401 }
+            throw new ApiError(
+                "ابتدا وارد حساب کاربری شوید.",
+                {
+                    status: 401,
+                    code: "UNAUTHORIZED",
+                }
             );
         }
 
-        const {ticketId} = await params;
+        const { ticketId } = await params;
 
-        const ticket = await Ticket.findOne({user: userId, _id: ticketId});
+        if (!mongoose.isValidObjectId(ticketId)) {
+            throw new ApiError("شناسه تیکت معتبر نیست.", {
+                status: 400,
+                code: "INVALID_TICKET_ID",
+            });
+        }
+
+        let body;
+
+        try {
+            body = await request.json();
+        } catch {
+            throw new ApiError("بدنه درخواست معتبر نیست.", {
+                status: 400,
+                code: "INVALID_REQUEST_BODY",
+            });
+        }
+
+        if (
+            !body ||
+            typeof body.message !== "string"
+        ) {
+            throw new ApiError("متن پیام معتبر نیست.", {
+                status: 400,
+                code: "INVALID_MESSAGE",
+            });
+        }
+
+        const message = body.message.trim();
+
+        if (!message.length || message.length > MAX_MESSAGE_LENGTH) {
+            throw new ApiError(
+                "متن پیام باید بین ۱ تا ۵۰۰۰ کاراکتر باشد.",
+                {
+                    status: 400,
+                    code: "INVALID_MESSAGE_LENGTH",
+                }
+            );
+        }
+
+        await connectToDB();
+
+        const ticket = await Ticket.findOne({
+            _id: ticketId,
+            user: user.userId,
+        });
 
         if (!ticket) {
-            return Response.json(
-                { message: "این تیکت یا وجود ندارد یا متعلق به شما نیست." },
-                { status: 404 }
+            throw new ApiError(
+                "این تیکت پیدا نشد یا متعلق به شما نیست.",
+                {
+                    status: 404,
+                    code: "TICKET_NOT_FOUND",
+                }
             );
         }
 
         if (ticket.status === "closed") {
-            return Response.json(
-                { message: "این تیکت بسته شده است." },
-                { status: 409 }
-            );
-        }
-
-        const {message} = await req.json();
-
-        if (typeof message.trim() !== "string" || !message.trim().length) {
-            return Response.json(
-                { message: "مقدار پیام معتبر نیست." },
-                { status: 422 }
-            );
+            throw new ApiError("این تیکت بسته شده است.", {
+                status: 409,
+                code: "TICKET_CLOSED",
+            });
         }
 
         ticket.messages.push({
             from: "user",
-            text: message.trim()
-        })
+            text: message,
+        });
+
+        ticket.status = "open";
 
         await ticket.save();
 
-        return Response.json(
-            { message: "پاسخ شما به موفقیت ثبت شد." },
-            { status: 200 }
-        );
-
-    }catch (error) {
-        console.error("answer ticket error:", error);
-
-        return Response.json(
-            { message: "خطا در ارسال پاسخ." },
-            { status: 500 }
-        );
+        return Response.json({
+            success: true,
+            message: "پیام شما با موفقیت ثبت شد.",
+        });
+    } catch (error) {
+        return apiErrorResponse(error);
     }
 }
