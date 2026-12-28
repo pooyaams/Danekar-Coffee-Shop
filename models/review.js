@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const reviewSchema = new mongoose.Schema(
@@ -44,8 +45,8 @@ const reviewSchema = new mongoose.Schema(
     }
 );
 
-reviewSchema.index({product: 1, isApproved: 1, createdAt: -1});
-reviewSchema.index({user: 1, createdAt: -1});
+reviewSchema.index({ product: 1, status: 1, createdAt: -1 });
+reviewSchema.index({ user: 1, createdAt: -1 });
 
 const Review =
     mongoose.models.Review ||
